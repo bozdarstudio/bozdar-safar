@@ -46,6 +46,16 @@
     color: #16281D;
   }
   input:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
+  select {
+    width: 100%;
+    padding: 13px 12px;
+    font-size: 16.5px;
+    border: 1.8px solid #7A7260;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #16281D;
+  }
+  select:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
   button {
     width: 100%;
     padding: 14px 12px;
@@ -284,6 +294,27 @@
       <div id="okCopy" class="okmsg">Link copy ho gaya ✓</div>
     </div>
 
+    <div class="card" id="addDriverCard">
+      <h3>Naya Driver Jorne Ki Darkhwast</h3>
+      <p class="note">Naye driver ki maloomat bharein — darkhwast Malik ko WhatsApp par jayegi. Driver ki registration aur approve sirf Master se hoga; is page se koi driver khud shamil nahi hota.</p>
+      <label for="inDrvName">Driver Ka Naam</label>
+      <input id="inDrvName" type="text" placeholder="Poora naam" autocomplete="off">
+      <label for="inDrvMobile">Driver Ka Mobile Number</label>
+      <input id="inDrvMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="off">
+      <label for="inDrvVehicle">Gaari Ki Qisam</label>
+      <select id="inDrvVehicle">
+        <option value="Rickshaw">Rickshaw</option>
+        <option value="Bike">Bike</option>
+        <option value="Car">Car</option>
+        <option value="Taxi">Taxi</option>
+        <option value="Van">Van</option>
+      </select>
+      <label for="inDrvArea">Ilaqa / Sheher</label>
+      <input id="inDrvArea" type="text" placeholder="Masalan: Gulistan-e-Johar, Karachi" autocomplete="off">
+      <div id="errAddDriver" class="err"></div>
+      <button id="btnAddDriver" class="btn-main">Darkhwast Malik Ko Bhejein (WhatsApp)</button>
+    </div>
+
     <div class="card" id="baqiCard">
       <h3>Baqi Kaam</h3>
       <div id="baqiList"><p class="note">Load ho raha hai…</p></div>
@@ -295,6 +326,12 @@
         <div class="stat"><div class="n" id="stDrivers">0</div><div class="t">Kul Drivers</div></div>
         <div class="stat"><div class="n" id="stRides">0</div><div class="t">Kul Mukammal Rides</div></div>
       </div>
+      <h3 style="margin-top:16px;">Meri Kamai (Fee)</h3>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stFeePct">—</div><div class="t">Meri Fee (Har Ride Ke Kiraya Par)</div></div>
+        <div class="stat"><div class="n" id="stFeeAmt">Rs 0</div><div class="t">Meri Kul Kamai</div></div>
+      </div>
+      <p class="note">Fee 10% service fee ki taqseem se hai — Partner 3%, Agent 2%. Ye sirf hisaab hai; Amanat/deposit ka muamla Master ke paas hota hai, is page se koi paisa nahi liya jata.</p>
       <h3 style="margin-top:16px;">Aaj Ki Report</h3>
       <div class="stats">
         <div class="stat"><div class="n" id="stTodayRides">0</div><div class="t">Aaj Ki Mukammal Rides</div></div>
@@ -305,6 +342,12 @@
         <div class="stat"><div class="n" id="stWeekRides">0</div><div class="t">Haftay Ki Mukammal Rides</div></div>
         <div class="stat"><div class="n" id="stWeekFare">Rs 0</div><div class="t">Haftay Ka Kul Kiraya</div></div>
       </div>
+      <h3 style="margin-top:16px;">Is Mahine Ki Fee</h3>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stMonthRides">0</div><div class="t">Is Mahine Ki Mukammal Rides</div></div>
+        <div class="stat"><div class="n" id="stMonthFee">Rs 0</div><div class="t">Is Mahine Meri Fee</div></div>
+      </div>
+      <p class="note">Is mahine ka kul kiraya: <b id="stMonthFare">Rs 0</b> — aap ki is mahine ki fee usi par bani hai. Fee ki adaigi (payout) ka record Master ke paas hota hai; is page par sirf fee ka hisaab dikhta hai.</p>
       <h3 style="margin-top:16px;">Mere Drivers</h3>
       <div id="drvList"><p class="note">Load ho raha hai…</p></div>
     </div>
@@ -551,6 +594,14 @@ async function linkAgent(agentId) {
 }
 
 // --- Gmail OTP (Backend.sendEmailOtp / verifyEmailOtp)
+// FIX/GUARD (2026-11-22): OTP email ka body ye panel NAHI banata —
+// Supabase Dashboard ka Auth email template banata hai, aur default
+// template mein {{ .Token }} (6-digit code) hota hi NAHI, sirf link
+// hota hai — yehi "khali OTP message" ki asal wajah hai. Canonical
+// template: fix-pack/supabase-auth-email-templates.md (Magic Link +
+// Confirm signup dono mein paste lazmi). Template badalne se
+// pehle/baad mein fix-pack/check-otp-template.sh lazmi chalain —
+// {{ .Token }} na ho to template FAIL hai, us se bhejna mana hai.
 async function sendEmailOtp(email) {
   const res = await authPost('/otp', { email: email, create_user: true });
   return res.ok;
@@ -637,16 +688,25 @@ function pendingItems(d) {
 }
 async function fetchAgentDrivers(code) {
   const c = normCode(code);
-  if (!c) return { drivers: [], todayRides: 0, todayFare: 0, weekRides: 0, weekFare: 0 };
+  if (!c) return { drivers: [], todayRides: 0, todayFare: 0, weekRides: 0, weekFare: 0, totalFare: 0, monthRides: 0, monthFare: 0 };
   const rows = await restGet('/drivers?select=id,name,mobile,vehicle,vehicle_brand,vehicle_model,plate,active,online,cnic_status,gaari_status,licence_status&agent_code=eq.' + encodeURIComponent(c) + '&order=name.asc');
-  if (!Array.isArray(rows) || !rows.length) return { drivers: [], todayRides: 0, todayFare: 0, weekRides: 0, weekFare: 0 };
+  if (!Array.isArray(rows) || !rows.length) return { drivers: [], todayRides: 0, todayFare: 0, weekRides: 0, weekFare: 0, totalFare: 0, monthRides: 0, monthFare: 0 };
   const ids = rows.map(r => String(r.id || '')).filter(x => x.length > 0);
   const counts = {};
+  // Har driver ka apna kul kiraya (2026-12-04, malik ki manzoori
+  // se): taake har driver ke saath us se bani hui fee ka khulasa
+  // usi card par dikh sake.
+  const fareBy = {};
   let todayRides = 0;
   let todayFare = 0;
   let weekRides = 0;
   let weekFare = 0;
+  let monthRides = 0;
+  let monthFare = 0;
+  // Kul kiraya (2026-12-04): fee/kamai ke kul hisaab ke liye.
+  let totalFare = 0;
   const todayKey = karachiDayKey(new Date());
+  const monthKey = todayKey.substring(0, 7);
   // Haftay Ki Report: pichle 7 Karachi din (aaj shamil) ki pehchan
   const weekKeys = {};
   for (let i = 0; i < 7; i++) {
@@ -658,7 +718,12 @@ async function fetchAgentDrivers(code) {
       if (Array.isArray(rides)) {
         rides.forEach(r => {
           const did = String(r.driver_id || '');
-          if (did) counts[did] = (counts[did] || 0) + 1;
+          const rFare = (Number(r.fare) || 0) + (Number(r.waiting_charges) || 0);
+          if (did) {
+            counts[did] = (counts[did] || 0) + 1;
+            fareBy[did] = (fareBy[did] || 0) + rFare;
+          }
+          totalFare += rFare;
           // Aaj Ki Report: ride ke din ka column rides.date hai
           // (Master ki Daily Briefing bhi yahi istemal karti hai —
           // completed_at naam ka koi column hai hi nahi). Kul
@@ -674,6 +739,12 @@ async function fetchAgentDrivers(code) {
           if (rk && weekKeys[rk]) {
             weekRides += 1;
             weekFare += (Number(r.fare) || 0) + (Number(r.waiting_charges) || 0);
+          }
+          // Is Mahine Ki Fee: Karachi ke maujooda mahine ki rides
+          // aur un ka kul kiraya — fee usi par banti hai.
+          if (rk && rk.substring(0, 7) === monthKey) {
+            monthRides += 1;
+            monthFare += rFare;
           }
         });
       }
@@ -691,9 +762,10 @@ async function fetchAgentDrivers(code) {
     cnicStatus: String(r.cnic_status || ''),
     gaariStatus: String(r.gaari_status || ''),
     licenceStatus: String(r.licence_status || ''),
-    rides: counts[String(r.id || '')] || 0
+    rides: counts[String(r.id || '')] || 0,
+    fare: fareBy[String(r.id || '')] || 0
   }));
-  return { drivers: drivers, todayRides: todayRides, todayFare: todayFare, weekRides: weekRides, weekFare: weekFare };
+  return { drivers: drivers, todayRides: todayRides, todayFare: todayFare, weekRides: weekRides, weekFare: weekFare, totalFare: totalFare, monthRides: monthRides, monthFare: monthFare };
 }
 </script>
 
@@ -915,6 +987,16 @@ function isPartnerRecord(a) {
   if (String(a.role || '').trim().toLowerCase() === 'partner') return true;
   return PARTNER_CODES.indexOf(normCode(a.code || '')) >= 0;
 }
+// FEE (malik ka faisla 2026-12-04): Partner 3%, Agent 2% —
+// 10% service fee ki taqseem se. Master ne is record par koi
+// aur rate set kiya ho (partner_fee_percent > 0) to wohi
+// lagta hai. Fee ab is page par NAZAR ayegi (rate + kamai) —
+// 21 Nov wala "fee chhupi rahegi" usool khatam ho gaya hai.
+function feePercentFor(a) {
+  const saved = Number(a && a.partner_fee_percent) || 0;
+  if (saved > 0) return saved;
+  return isPartnerRecord(a) ? 3 : 2;
+}
 function applyRole(a) {
   roleWord = isPartnerRecord(a) ? 'Partner' : 'Agent';
   document.title = 'Boz Safar — ' + roleWord + ' Page';
@@ -1032,12 +1114,14 @@ async function renderProfile() {
   if (!a.active) {
     $('driversCard').classList.add('hidden');
     $('baqiCard').classList.add('hidden');
+    $('addDriverCard').classList.add('hidden');
     $('rehnumaiCard').classList.add('hidden');
     $('elaanCard').classList.add('hidden');
     return;
   }
   $('driversCard').classList.remove('hidden');
   $('baqiCard').classList.remove('hidden');
+  $('addDriverCard').classList.remove('hidden');
   $('rehnumaiCard').classList.remove('hidden');
   loadAnnouncements();
   $('drvList').innerHTML = '<p class="note">Load ho raha hai…</p>';
@@ -1052,6 +1136,19 @@ async function renderProfile() {
     $('stTodayFare').textContent = 'Rs ' + res.todayFare;
     $('stWeekRides').textContent = res.weekRides;
     $('stWeekFare').textContent = 'Rs ' + res.weekFare;
+    // Meri Kamai (2026-12-04): apni fee % aur us se bani kul
+    // kamai — kul kiraya (fare + waiting) par feePercentFor(a)।
+    const myFeePct = feePercentFor(a);
+    $('stFeePct').textContent = myFeePct + '%';
+    $('stFeeAmt').textContent = 'Rs ' + Math.round((res.totalFare || 0) * myFeePct / 100);
+    // Is Mahine Ki Fee (2026-12-04): is mahine ki rides, kul
+    // kiraya aur us par bani fee. Payout ki haalat is page par
+    // NAHI dikhti — us ka asal record Master ke paas hai aur
+    // panel ke access se woh table parhi nahi ja sakti, is liye
+    // jaali status lagane ke bajaye sirf hisaab dikhaya hai.
+    $('stMonthRides').textContent = res.monthRides || 0;
+    $('stMonthFare').textContent = 'Rs ' + (res.monthFare || 0);
+    $('stMonthFee').textContent = 'Rs ' + Math.round((res.monthFare || 0) * myFeePct / 100);
     if (!drivers.length) {
       $('drvList').innerHTML = '<p class="note">Abhi tak aap ka koi driver nahi — upar wala <b>Drivers Ko Bhejne Wala Link</b> bhej kar driver shamil karein.</p>';
       $('baqiList').innerHTML = '<p class="note">Sab tayyar hai — koi kaam baqi nahi.</p>';
@@ -1095,18 +1192,33 @@ async function renderProfile() {
         + '<div class="ds">' + status + '</div>'
         + chips
         + '<div class="dm">Mukammal rides: ' + d.rides + '</div>'
+        + '<div class="dm">Is driver ka kul kiraya: Rs ' + d.fare + ' — is se meri fee (' + myFeePct + '%): Rs ' + Math.round(d.fare * myFeePct / 100) + '</div>'
         + contact
         + actions
         + '</div>';
     }).join('');
     // --- Baqi Kaam: jis driver ka koi kagaz reh gaya ho, us ke
     // naam ke saath saaf line (sirf kagaz — deposit Master ka
-    // kaam hai, owner ka hukm 2026-11-21).
+    // kaam hai, owner ka hukm 2026-11-21). Har driver ke block
+    // ke saath WhatsApp reminder ka button (2026-12-04): tayyar
+    // message mein wohi kagaz likhe hote hain jo baqi hain.
     const baqiRows = [];
     drivers.forEach(d => {
-      pendingItems(d).forEach(it => {
-        baqiRows.push('<div class="baqi-row"><b>' + esc(d.name || 'Naam nahi') + '</b> — ' + esc(it) + '</div>');
-      });
+      const items = pendingItems(d);
+      if (!items.length) return;
+      const wa = waNumber(d.mobile);
+      let reminder = '';
+      if (wa) {
+        const msg = 'Assalam-o-Alaikum ' + (d.name || '') + ', Boz Safar mein aap ke ye kagaz baqi hain: '
+          + items.join('; ')
+          + '. Meherbani karke ye jald mukammal kar dein taake aap ki ID active rahe. — '
+          + (a.name || '') + ' (Boz Safar ' + roleWord + ' ' + a.code + ')';
+        reminder = '<div class="contact"><a class="cbtn wa" href="https://wa.me/' + wa + '?text='
+          + encodeURIComponent(msg) + '" target="_blank" rel="noopener">💬 WhatsApp Par Yaad Dilayein</a></div>';
+      }
+      baqiRows.push('<div class="baqi-row"><b>' + esc(d.name || 'Naam nahi') + '</b>'
+        + items.map(it => '<div>• ' + esc(it) + '</div>').join('')
+        + reminder + '</div>');
     });
     $('baqiList').innerHTML = baqiRows.length
       ? baqiRows.join('')
@@ -1206,6 +1318,31 @@ $('btnWaShare').addEventListener('click', () => {
   const link = driverLinkFor(currentAgent.code);
   const text = 'Assalam-o-Alaikum! Boz Safar mein driver banne ke liye is link se app download karein aur register karein — mera ' + roleWord.toLowerCase() + ' code (' + currentAgent.code + ') khud bhara milega: ' + link;
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+});
+
+// --- Naya Driver Jorne Ki Darkhwast (2026-12-04)
+// Form ki maloomat Malik (Boz) ke WhatsApp par tayyar message
+// ki surat mein jati hai — yehi asal rasta hai, kyun ke panel
+// ke access se kisi aisi table mein likhna mumkin nahi jahan
+// se Master darkhwast dekhe. Registration/approve sirf
+// Master se hota hai — yahan koi approve button NAHI hai.
+$('btnAddDriver').addEventListener('click', () => {
+  hideErr('errAddDriver');
+  if (!currentAgent) return;
+  const name = $('inDrvName').value.trim();
+  const mobile = $('inDrvMobile').value;
+  const vehicle = $('inDrvVehicle').value;
+  const area = $('inDrvArea').value.trim();
+  if (name.length < 3) { showErr('errAddDriver', 'Driver ka poora naam likhein.'); return; }
+  if (normMobile(mobile).length < 10) { showErr('errAddDriver', 'Driver ka sahi mobile number likhein — wohi jo woh istemal karta hai.'); return; }
+  const a = currentAgent;
+  const text = 'Assalam-o-Alaikum Malik, main ' + (a.name || '') + ' (Boz Safar ' + roleWord + ' ' + a.code + ') ek naya driver jorna chahta hoon:\n'
+    + 'Naam: ' + name + '\n'
+    + 'Mobile: ' + normMobile(mobile) + '\n'
+    + 'Gaari: ' + vehicle + '\n'
+    + 'Ilaqa: ' + (area || '—') + '\n'
+    + 'Meherbani karke isay Master se register / approve kar dein.';
+  window.open('https://wa.me/923329467211?text=' + encodeURIComponent(text), '_blank');
 });
 
 // --- Logout
