@@ -1,0 +1,27 @@
+name: Temp Rename Driver
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace driver-project.zip with v1.4.98 source
+        run: |
+          ls -lh driver-v1498-source.zip driver-project.zip
+          rm -f driver-project.zip
+          mv driver-v1498-source.zip driver-project.zip
+          ls -lh driver-project.zip
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace driver-project.zip with Driver v1.4.98+121 source" || echo "nothing to commit"
+          git push
+
