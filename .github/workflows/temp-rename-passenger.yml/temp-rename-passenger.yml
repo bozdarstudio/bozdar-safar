@@ -1,0 +1,23 @@
+name: Temp Rename Passenger v1.4.78
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace passenger-project.zip with v1.4.78
+        run: |
+          mv passenger-v1478-source.zip passenger-project.zip
+          ls -lh passenger-project.zip
+      - name: Commit replacement
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add passenger-project.zip
+          git rm --cached passenger-v1478-source.zip || true
+          git rm passenger-v1478-source.zip || true
+          git commit -m "Replace passenger-project.zip with Passenger v1.4.78+101 source" || echo "nothing to commit"
+          git push
