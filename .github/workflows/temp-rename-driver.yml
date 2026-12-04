@@ -1,0 +1,25 @@
+name: Temp Rename Driver
+
+on:
+  push:
+    paths:
+      - .github/workflows/temp-rename-driver.yml
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rename driver source zip
+        run: |
+          git config user.name "bozdarstudio"
+          git config user.email "bozdarstudio@users.noreply.github.com"
+          mv -f driver-v1493-source.zip driver-project.zip
+          git add -A
+          git commit -m "Replace driver-project.zip with v1.4.93+116 source"
+          git push
