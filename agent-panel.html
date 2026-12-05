@@ -474,11 +474,10 @@
           <label for="rgVehOwner">Gaari Ke Maalik Ka Naam</label>
           <input id="rgVehOwner" type="text" placeholder="Asal maalik ka poora naam" autocomplete="off">
         </div>
-        <div id="rgFeatWrap" class="hidden">
-          <label>Khasoosiyat (ikhtiyari — sirf Car / Taxi / Van)</label>
-          <div class="chkrow"><input type="checkbox" id="rgFeatAc"><span>AC hai</span></div>
-          <div class="chkrow"><input type="checkbox" id="rgFeatLuggage"><span>Saman (Luggage) ki jagah hai</span></div>
-        </div>
+        <!-- 2026-12-05 AMENDMENT (Boz ka hukm): Khasoosiyat (AC hai /
+             Saman ki jagah) wala hissa is form se MUKAMMAL khatam —
+             kisi bhi gaari par nahi ata; form saada hai: qisam, brand,
+             model, saal, rang, plate, malikiyat. -->
       </div>
 
       <!-- Marhala 6: Gaari Ki Tasaveer -->
@@ -491,12 +490,10 @@
         <input id="rgRegBack" type="file" accept="image/*">
         <label for="rgVehiclePhoto">Gaari Ki Tasveer (ikhtiyari)</label>
         <input id="rgVehiclePhoto" type="file" accept="image/*">
-        <label for="rgFitness">Fitness Certificate Ki Tasveer (ikhtiyari)</label>
-        <input id="rgFitness" type="file" accept="image/*">
-        <label for="rgInsurance">Insurance Ki Tasveer (ikhtiyari)</label>
-        <input id="rgInsurance" type="file" accept="image/*">
-        <label for="rgCharacter">Police Character Certificate Ki Tasveer (ikhtiyari)</label>
-        <input id="rgCharacter" type="file" accept="image/*">
+        <!-- 2026-12-05 (Boz ka hukm): Fitness / Insurance / Police Character
+             Certificate ke upload khane is form se khatam — ye kagaz
+             registration ka hissa nahi; driver baad mein apni app ke
+             "Mere Kagaz" se lagayega. -->
       </div>
 
       <!-- Marhala 7: Password — device-local hai, yahan nahi banta -->
@@ -1787,19 +1784,10 @@ $('rgOwnership').addEventListener('change', () => {
   const v = $('rgOwnership').value;
   $('rgVehOwnerWrap').classList.toggle('hidden', !(v && v !== 'Self'));
 });
-// Khasoosiyat (AC / Saman ki jagah) sirf Car, Taxi, Van par
-// hoti hain — Rickshaw/Bike par woh hissa chhupa rehta hai
-// aur nishan bhi khud saaf ho jate hain (Driver app wala
-// hi usool)।
-function regVehHasFeatures() {
-  const t = $('rgVehicle').value;
-  return t === 'Car' || t === 'Taxi' || t === 'Van';
-}
-$('rgVehicle').addEventListener('change', () => {
-  const show = regVehHasFeatures();
-  $('rgFeatWrap').classList.toggle('hidden', !show);
-  if (!show) { $('rgFeatAc').checked = false; $('rgFeatLuggage').checked = false; }
-});
+// Khasoosiyat (AC / Saman ki jagah) wala hissa 2026-12-05 ko
+// is form se mukammal khatam ho gaya hai (Boz ka hukm — har
+// gaari par saada form); vehicle_features hamesha khaali
+// jata hai।
 function showRegStep(n) {
   regStep = n;
   for (let i = 1; i <= 9; i++) {
@@ -1895,14 +1883,10 @@ function buildRegReview() {
   const lic = regLicHas()
     ? ('Hai — ' + $('rgLicNumber').value.trim() + ' (expiry ' + $('rgLicExpiry').value + ')')
     : 'Nahi hai';
-  const feats = regVehHasFeatures()
-    ? [$('rgFeatAc').checked ? 'AC' : '', $('rgFeatLuggage').checked ? 'Luggage' : ''].filter(x => x).join(', ')
-    : '';
   const docs = [
     ['CNIC samne', regFile('rgCnicFront')], ['CNIC peeche', regFile('rgCnicBack')],
     ['Registration book samne', regFile('rgRegFront')], ['Registration book peeche', regFile('rgRegBack')],
-    ['Gaari ki tasveer', regFile('rgVehiclePhoto')], ['Driver ki photo', regFile('rgProfilePhoto')],
-    ['Fitness', regFile('rgFitness')], ['Insurance', regFile('rgInsurance')], ['Character certificate', regFile('rgCharacter')]
+    ['Gaari ki tasveer', regFile('rgVehiclePhoto')], ['Driver ki photo', regFile('rgProfilePhoto')]
   ];
   if (regLicHas()) {
     docs.splice(2, 0, ['Licence samne', regFile('rgLicFront')], ['Licence peeche', regFile('rgLicBack')], ['Licence pakre tasveer', regFile('rgLicSelfie')]);
@@ -1922,7 +1906,7 @@ function buildRegReview() {
     + regReviewRow('Number plate', $('rgPlate').value.trim())
     + regReviewRow('Seating', $('rgSeating').value)
     + regReviewRow('Malikiyat', $('rgOwnership').value + ($('rgOwnership').value !== 'Self' && $('rgOwnership').value ? ' — ' + $('rgVehOwner').value.trim() : ''))
-    + (feats ? regReviewRow('Khasoosiyat', feats) : '')
+
     + regReviewRow('Tasaveer', docs.map(d => d[0] + ': ' + (d[1] ? '✓ lagi' : 'nahi')).join(' · '))
     + regReviewRow('Mere code se judega', currentAgent ? currentAgent.code : '—')
     + regReviewRow('Live selfie', 'Baad mein — driver app mein khud karega');
@@ -1998,13 +1982,10 @@ function resetRegForm() {
   $('rgVehOwnerWrap').classList.add('hidden');
   $('rgLicNone').checked = true;
   $('rgLicArea').classList.add('hidden');
-  $('rgFeatAc').checked = false;
-  $('rgFeatLuggage').checked = false;
-  $('rgFeatWrap').classList.add('hidden');
   $('rgTerms').checked = false;
   $('rgAmanat').checked = false;
   ['rgCnicFront', 'rgCnicBack', 'rgLicFront', 'rgLicBack', 'rgLicSelfie', 'rgRegFront', 'rgRegBack',
-   'rgVehiclePhoto', 'rgFitness', 'rgInsurance', 'rgCharacter', 'rgProfilePhoto'].forEach(id => { $(id).value = ''; });
+   'rgVehiclePhoto', 'rgProfilePhoto'].forEach(id => { $(id).value = ''; });
   showRegStep(1);
 }
 $('btnRgSubmit').addEventListener('click', async () => {
@@ -2037,15 +2018,12 @@ $('btnRgSubmit').addEventListener('click', async () => {
     paths.reg_front_path = await uploadRegDoc(regFile('rgRegFront'), 'reg_front', mobile);
     paths.reg_back_path = await uploadRegDoc(regFile('rgRegBack'), 'reg_back', mobile);
     paths.vehicle_photo_path = await uploadRegDoc(regFile('rgVehiclePhoto'), 'vehicle', mobile);
-    paths.fitness_photo_path = await uploadRegDoc(regFile('rgFitness'), 'fitness_cert', mobile);
-    paths.insurance_photo_path = await uploadRegDoc(regFile('rgInsurance'), 'insurance', mobile);
-    paths.character_photo_path = await uploadRegDoc(regFile('rgCharacter'), 'character', mobile);
+    // Fitness/Insurance/Character ke path NAHI bheje jate —
+    // RPC un keys ko coalesce->nullif se NULL kar deta hai
+    // (kagaz baad mein driver app se lagte hain)।
     paths.profile_photo_path = await uploadRegDoc(regFile('rgProfilePhoto'), 'profile', mobile);
 
     setBusy(btn, true, 'Record ban raha hai…');
-    const feats = regVehHasFeatures()
-      ? [$('rgFeatAc').checked ? 'AC' : '', $('rgFeatLuggage').checked ? 'Luggage' : ''].filter(x => x).join(',')
-      : '';
     const payload = Object.assign({
       name: $('rgName').value.trim(),
       mobile: mobile,
@@ -2070,7 +2048,7 @@ $('btnRgSubmit').addEventListener('click', async () => {
       seating_capacity: $('rgSeating').value,
       vehicle_ownership: $('rgOwnership').value,
       vehicle_owner_name: $('rgOwnership').value !== 'Self' ? $('rgVehOwner').value.trim() : '',
-      vehicle_features: feats,
+      vehicle_features: '',
       terms_accepted: true
     }, paths);
     const newId = await rpcRegisterDriver(payload);
