@@ -1,0 +1,45 @@
+name: Build MR BOZ
+# MR BOZ — sirf haath se (workflow_dispatch) chalti hai.
+# Repo root par mr-boz-project.zip rakha hota hai; ye workflow
+# use khol kar release APK banati hai aur `mr-boz` tag wali
+# release par MR.BOZ.apk ke naam se upload karti hai.
+# Koi keystore secret NAHI: app/build.gradle release ko debug keys
+# se sign karta hai, taaki APK seedha phone par install ho jaye.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: unzip -o mr-boz-project.zip -d . && rm -f mr-boz-project.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: false
+      - name: Get packages
+        run: flutter pub get
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MR.BOZ-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Upload APK to release mr-boz
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk MR.BOZ.apk
+          # Release maujood na ho to pehle bana lo, phir upload.
+          gh release view mr-boz >/dev/null 2>&1 || \
+            gh release create mr-boz --title "MR BOZ" --notes "MR BOZ — Know Who's Calling. Stay in Control. (Android 10+)."
+          gh release upload mr-boz MR.BOZ.apk --clobber
