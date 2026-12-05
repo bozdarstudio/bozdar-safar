@@ -1,0 +1,45 @@
+name: Build Call Guard
+# Boz Call Guard — sirf haath se (workflow_dispatch) chalti hai.
+# Repo root par call-guard-project.zip rakha hota hai; ye workflow
+# use khol kar release APK banati hai aur `call-guard` tag wali
+# release par Boz.Call.Guard.apk ke naam se upload karti hai.
+# Koi keystore secret NAHI: app/build.gradle release ko debug keys
+# se sign karta hai, taaki APK seedha phone par install ho jaye.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: unzip -o call-guard-project.zip -d . && rm -f call-guard-project.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: false
+      - name: Get packages
+        run: flutter pub get
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Boz.Call.Guard-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Upload APK to release call-guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk Boz.Call.Guard.apk
+          # Release maujood na ho to pehle bana lo, phir upload.
+          gh release view call-guard >/dev/null 2>&1 || \
+            gh release create call-guard --title "Boz Call Guard" --notes "Boz Call Guard — scam/spam call blocker (Android 10+)."
+          gh release upload call-guard Boz.Call.Guard.apk --clobber
