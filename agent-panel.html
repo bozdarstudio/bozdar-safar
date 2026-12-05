@@ -578,13 +578,13 @@ function agentFromRow(r) {
     // Per-record role (sql-agents-role.sql): 'partner' ho to is
     // bandy ke page par "Partner" likha ayega, warna "Agent".
     // Column abhi na ho to khaali — label 'Agent' hi rehta hai.
-    role: String(r.role || '').trim().toLowerCase()
+    role: String(r.role || '').trim().toLowerCase(),
+    // E-1 AUDIT FIX (2026-12-05): Master ka set kiya hua custom
+    // fee % — pehle ye field map hi nahi hota tha, is liye
+    // feePercentFor() hamesha role wala 3%/2% hi lagata tha aur
+    // custom rate wale bande ki kamai ka hisaab ghalat banta tha.
+    partner_fee_percent: Number(r.partner_fee_percent) || 0
   };
-}
-async function fetchAgents() {
-  const data = await restGet('/agents?select=*&order=created_at.desc');
-  if (!Array.isArray(data)) return [];
-  return data.filter(r => r && String(r.id || '').length > 0).map(agentFromRow);
 }
 async function fetchAgentByCode(code) {
   const c = normCode(code);
@@ -1406,7 +1406,12 @@ async function renderProfile() {
       $('baqiList').innerHTML = '<p class="note">Sab tayyar hai — koi kaam baqi nahi.</p>';
       return;
     }
-    const isPartner = PARTNER_CODES.indexOf(normCode(a.code)) >= 0;
+    // E-2 AUDIT FIX (2026-12-05): Partner-wale ikhtiyarat
+    // (driver band/active + ID repair ke buttons) ab code-list
+    // ki bajaye record ke role par hain — doosra Partner bane
+    // to use bhi yehi ikhtiyarat milenge. (Server RPCs ki apni
+    // shartein filhal waisi hi hain.)
+    const isPartner = isPartnerRecord(a);
     // NOTE (owner ka hukm 2026-11-21): Amanat/deposit SIRF Master
     // app ka kaam hai — is liye v3 mein is page se deposit ki
     // parhai (partner_driver_deposits wali "Amanat Jama" line)
