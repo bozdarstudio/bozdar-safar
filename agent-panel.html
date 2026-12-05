@@ -181,6 +181,20 @@
   <div id="scr-login" class="hidden">
     <div id="linkHint" class="hintbar"></div>
     <div class="card">
+      <h3>Gmail Se Login</h3>
+      <p class="note">Apna Gmail likhein — 6 numberon wala code foran usi Gmail par jayega. Code tasdeeq hone ke baad aap ki ID khul jayegi.</p>
+      <label for="inGmailFirst">Gmail</label>
+      <input id="inGmailFirst" type="email" placeholder="apna@gmail.com" autocomplete="email">
+      <button id="btnGmailSend" class="btn-main">Gmail Par Code Bhejein</button>
+      <div id="gmailOtpArea" class="hidden">
+        <label for="inGmailCode">6 Numberon Wala Code</label>
+        <input id="inGmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="______" autocomplete="one-time-code">
+        <button id="btnGmailVerify" class="btn-gold">Code Tasdeeq Karein — Login Karein</button>
+      </div>
+      <div id="errGmail" class="err"></div>
+      <div id="okGmail" class="okmsg"></div>
+    </div>
+    <div class="card">
       <h2 id="loginTitle">Login</h2>
       <p class="note" id="loginNote">Apna wohi mobile number likhein jo Master ke record mein darj hai — aap ki agent ID khul jayegi.</p>
       <label for="inMobile">Mobile Number</label>
@@ -190,13 +204,33 @@
     </div>
     <div class="card">
       <h3>Password se login</h3>
-      <p class="note">Agar aap pehle Gmail code se login karke apna password laga chuke hain, to seedha password se dakhil hon. Password bhool jayein to upar wale number wale raste se Gmail code mangwa lein — wohi recovery hai.</p>
+      <p class="note">Agar aap pehle Gmail code se login karke apna password laga chuke hain, to seedha password se dakhil hon. Password bhool jayein to neeche Restore Password wala rasta hai — Gmail code se khud hi naya password laga lein, kisi ki madad ki zaroorat nahi.</p>
       <label for="inPwEmail">Gmail</label>
       <input id="inPwEmail" type="email" placeholder="apna@gmail.com" autocomplete="email">
       <label for="inPwPass">Password</label>
       <input id="inPwPass" type="password" placeholder="Password" autocomplete="current-password">
       <div id="errPwLogin" class="err"></div>
       <button id="btnPwLogin" class="btn-gold">Password Se Login Karein</button>
+      <div class="center"><button id="btnForgotPw" class="small-link">Password bhool gaya? — Restore Password</button></div>
+      <div id="restoreArea" class="hidden">
+        <label for="inRestoreEmail">Apna Gmail</label>
+        <input id="inRestoreEmail" type="email" placeholder="apna@gmail.com" autocomplete="email">
+        <button id="btnRestoreSend" class="btn-main">Gmail Par Code Bhejein</button>
+        <div id="restoreOtpArea" class="hidden">
+          <label for="inRestoreCode">6 Numberon Wala Code</label>
+          <input id="inRestoreCode" type="text" inputmode="numeric" maxlength="6" placeholder="______" autocomplete="one-time-code">
+          <button id="btnRestoreVerify" class="btn-gold">Code Tasdeeq Karein</button>
+        </div>
+        <div id="restorePwArea" class="hidden">
+          <label for="inRestorePw">Naya Password (kam az kam 6 haroof)</label>
+          <input id="inRestorePw" type="password" autocomplete="new-password">
+          <label for="inRestorePw2">Password Dobara Likhein</label>
+          <input id="inRestorePw2" type="password" autocomplete="new-password">
+          <button id="btnRestoreSet" class="btn-main">Naya Password Lagayein</button>
+        </div>
+        <div id="errRestore" class="err"></div>
+        <div id="okRestore" class="okmsg"></div>
+      </div>
     </div>
   </div>
 
@@ -572,7 +606,7 @@ function pickAgent(matches) {
 async function findAgentByMobile(mobile) {
   const m = normMobile(mobile);
   if (m.length < 10) return null;
-  const data = await rpc('agent_lookup_by_mobile', { p_mobile: String(mobile || '') });
+  const data = await rpc('agent_lookup_by_mobile', { p_mobile: m });
   if (!Array.isArray(data) || !data.length) return null;
   return pickAgent(data.map(agentFromRow));
 }
@@ -817,10 +851,10 @@ $('btnFind').addEventListener('click', async () => {
 });
 
 // --- Screen 2: Gmail code
-function startCooldown() {
+function startCooldown(btn) {
+  btn = btn || $('btnSendCode');
   clearInterval(cooldownTimer);
   cooldownLeft = 60;
-  const btn = $('btnSendCode');
   btn.disabled = true;
   btn.textContent = 'Dobara code: ' + cooldownLeft + 's';
   cooldownTimer = setInterval(() => {
@@ -967,6 +1001,224 @@ $('btnPwLogin').addEventListener('click', async () => {
     setBusy(btn, false);
     showErr('errPwLogin', 'Server se rabta nahi ho saka — dobara koshish karein.');
   }
+});
+
+// --- Password restore (Boz ka hukm 2026-12-05): partner/agent apna
+// password KHUD restore kare — Master/owner ki madad bilkul nahi.
+// Tartib wohi hai jo Gmail-first login ki hai: Gmail par code foran
+// jata hai (send se pehle KOI record lookup nahi), code tasdeeq par
+// banda authenticated ho jata hai, phir wohi updateAuthPassword se
+// naya password lagta hai — aur record matching (findAgentByEmail +
+// afterVerified wala link_agent rasta) password lagne ke BAAD hoti
+// hai. Record na mile to kisi aur ka data kabhi nahi khulta.
+$('btnForgotPw').addEventListener('click', () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  const pre = $('inPwEmail').value.trim();
+  if (pre) $('inRestoreEmail').value = pre;
+  $('restoreArea').classList.toggle('hidden');
+});
+$('btnRestoreSend').addEventListener('click', async () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  const email = $('inRestoreEmail').value.trim().toLowerCase();
+  if (email.length < 5 || !email.includes('@') || !email.split('@').pop().includes('.')) {
+    showErr('errRestore', 'Sahi Gmail likhein — code usi par jayega.');
+    return;
+  }
+  const btn = $('btnRestoreSend');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await sendEmailOtp(email); } catch (e) { ok = false; }
+  // Malik wala code bhi ban jaye — wohi code neeche chalega.
+  // (Ye send ke BAAD hai; OTP bhejna is par nahi rukta.)
+  try { await rpc('request_login_code', { p_email: email }); } catch (e) {}
+  setBusy(btn, false);
+  if (!ok) {
+    showErr('errRestore', 'Code nahi bheja ja saka — Gmail dobara check karke phir koshish karein.');
+    return;
+  }
+  otpSent = true; otpAttempts = 0; otpBlocked = false;
+  $('restoreOtpArea').classList.remove('hidden');
+  $('restorePwArea').classList.add('hidden');
+  showOk('okRestore', 'Code aap ke Gmail par bhej diya gaya hai — Gmail khol kar 6 numberon wala code yahan likhein. Agar Gmail par code na aye to malik se code le kar wohi yahan likh dein — wohi chalega.');
+  startCooldown(btn);
+});
+$('btnRestoreVerify').addEventListener('click', async () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  if (otpBlocked) {
+    showErr('errRestore', 'Ye code band ho gaya hai — pehle naya code mangwayein.');
+    return;
+  }
+  const email = $('inRestoreEmail').value.trim().toLowerCase();
+  const code = $('inRestoreCode').value.trim();
+  if (code.length !== 6) {
+    showErr('errRestore', 'Poora 6 numberon wala code likhein.');
+    return;
+  }
+  const btn = $('btnRestoreVerify');
+  setBusy(btn, true);
+  let ok = false;
+  let viaOwnerCode = false;
+  try { ok = await signInWithPassword(email, code); viaOwnerCode = ok; } catch (e) { ok = false; }
+  if (!ok) {
+    try { ok = await verifyEmailOtp(email, code); } catch (e) { ok = false; }
+  }
+  if (ok && viaOwnerCode) {
+    try { await rpc('mark_login_code_used', { p_email: email }); } catch (e) {}
+  }
+  setBusy(btn, false);
+  if (!ok) {
+    otpAttempts += 1;
+    if (otpAttempts >= 5) {
+      otpBlocked = true;
+      showErr('errRestore', 'Bohat zyada ghalat koshishen — ye code band ho gaya hai. Naya code mangwayein.');
+    } else {
+      showErr('errRestore', 'Code ghalat hai — Gmail wala sab se naya code, ya malik wala code, likhein.');
+    }
+    return;
+  }
+  // Code tasdeeq — banda authenticated hai. Ab naya password wala
+  // hissa khule ga; record matching password lagne ke baad hogi.
+  $('restoreOtpArea').classList.add('hidden');
+  $('restorePwArea').classList.remove('hidden');
+  showOk('okRestore', 'Code tasdeeq ho gaya ✓ — ab apna naya password lagayein.');
+});
+$('btnRestoreSet').addEventListener('click', async () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  const email = $('inRestoreEmail').value.trim().toLowerCase();
+  const p1 = $('inRestorePw').value;
+  const p2 = $('inRestorePw2').value;
+  if (p1.length < 6) { showErr('errRestore', 'Password kam az kam 6 haroof ka rakhein.'); return; }
+  if (p1 !== p2) { showErr('errRestore', 'Dono password ek jaise nahi hain — dobara likhein.'); return; }
+  const btn = $('btnRestoreSet');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await updateAuthPassword(p1); } catch (e) { ok = false; }
+  if (!ok) {
+    setBusy(btn, false);
+    showErr('errRestore', 'Password nahi lag saka — dobara koshish karein.');
+    return;
+  }
+  // Password lag gaya — AB is Gmail se record milaya jayega
+  // (Gmail-first wala tartib: matching hamesha login ke baad).
+  let a = null;
+  let lookupFailed = false;
+  try { a = await findAgentByEmail(email); } catch (e) { lookupFailed = true; }
+  setBusy(btn, false);
+  if (lookupFailed) {
+    showErr('errRestore', 'Password lag gaya hai, lekin server se rabta nahi ho saka — apne naye password se login karke dekhein.');
+    return;
+  }
+  if (!a) {
+    clearSession();
+    showErr('errRestore', 'Password lag gaya hai, lekin is Gmail se koi ' + roleWord + ' record nahi juda — Master se rabta karein.');
+    return;
+  }
+  if (a.archived) {
+    clearSession();
+    showErr('errRestore', 'Ye ID mojood nahi hai — Master se rabta karein.');
+    return;
+  }
+  if (urlCode && normCode(urlCode) !== normCode(a.code)) {
+    clearSession();
+    showErr('errRestore', 'Ye link kisi aur ' + roleWord + ' ka hai — apna wala link istemal karein jo Master ne aap ko bheja tha.');
+    return;
+  }
+  try { localStorage.setItem('boz_agent_pw_set_' + a.code, '1'); } catch (e) {}
+  await afterVerified(a, email);
+});
+
+// --- Gmail-first login (Boz ka hukm 2026-12-05): Gmail jo bhi ho,
+// record ho ya na ho, OTP lazmi jayega — bhejne se pehle KOI record
+// lookup nahi hota. Record matching sirf code verify hone ke BAAD
+// hoti hai (findAgentByEmail + afterVerified wala link_agent rasta).
+$('btnGmailSend').addEventListener('click', async () => {
+  hideErr('errGmail'); hideOk('okGmail');
+  const email = $('inGmailFirst').value.trim().toLowerCase();
+  if (email.length < 5 || !email.includes('@') || !email.split('@').pop().includes('.')) {
+    showErr('errGmail', 'Sahi Gmail likhein — code usi par jayega.');
+    return;
+  }
+  const btn = $('btnGmailSend');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await sendEmailOtp(email); } catch (e) { ok = false; }
+  // Malik wala code bhi ban jaye — wohi code neeche chalega.
+  // (Ye send ke BAAD hai; OTP bhejna is par nahi rukta.)
+  try { await rpc('request_login_code', { p_email: email }); } catch (e) {}
+  setBusy(btn, false);
+  if (!ok) {
+    showErr('errGmail', 'Code nahi bheja ja saka — Gmail dobara check karke phir koshish karein.');
+    return;
+  }
+  otpSent = true; otpAttempts = 0; otpBlocked = false;
+  $('gmailOtpArea').classList.remove('hidden');
+  showOk('okGmail', 'Code aap ke Gmail par bhej diya gaya hai — Gmail khol kar 6 numberon wala code yahan likhein. Agar Gmail par code na aye to malik se code le kar wohi yahan likh dein — wohi chalega.');
+  startCooldown(btn);
+});
+$('btnGmailVerify').addEventListener('click', async () => {
+  hideErr('errGmail'); hideOk('okGmail');
+  if (otpBlocked) {
+    showErr('errGmail', 'Ye code band ho gaya hai — pehle naya code mangwayein.');
+    return;
+  }
+  const email = $('inGmailFirst').value.trim().toLowerCase();
+  const code = $('inGmailCode').value.trim();
+  if (code.length !== 6) {
+    showErr('errGmail', 'Poora 6 numberon wala code likhein.');
+    return;
+  }
+  const btn = $('btnGmailVerify');
+  setBusy(btn, true);
+  let ok = false;
+  let viaOwnerCode = false;
+  try { ok = await signInWithPassword(email, code); viaOwnerCode = ok; } catch (e) { ok = false; }
+  if (!ok) {
+    try { ok = await verifyEmailOtp(email, code); } catch (e) { ok = false; }
+  }
+  if (ok && viaOwnerCode) {
+    try { await rpc('mark_login_code_used', { p_email: email }); } catch (e) {}
+  }
+  if (!ok) {
+    setBusy(btn, false);
+    otpAttempts += 1;
+    if (otpAttempts >= 5) {
+      otpBlocked = true;
+      showErr('errGmail', 'Bohat zyada ghalat koshishen — ye code band ho gaya hai. Naya code mangwayein.');
+    } else {
+      showErr('errGmail', 'Code ghalat hai — Gmail wala sab se naya code, ya malik wala code, likhein.');
+    }
+    return;
+  }
+  // Verify ho gaya — AB is Gmail se record milaya jayega. Record na
+  // mile to session saaf — kisi aur ka data kabhi nahi khulta.
+  let a = null;
+  let lookupFailed = false;
+  try { a = await findAgentByEmail(email); } catch (e) { lookupFailed = true; }
+  if (lookupFailed) {
+    setBusy(btn, false);
+    showErr('errGmail', 'Server se rabta nahi ho saka — dobara koshish karein.');
+    return;
+  }
+  if (!a) {
+    clearSession();
+    setBusy(btn, false);
+    showErr('errGmail', 'Login ho gaya hai, lekin is Gmail se koi ' + roleWord + ' record nahi juda — Master se rabta karein.');
+    return;
+  }
+  if (a.archived) {
+    clearSession();
+    setBusy(btn, false);
+    showErr('errGmail', 'Ye ID mojood nahi hai — Master se rabta karein.');
+    return;
+  }
+  if (urlCode && normCode(urlCode) !== normCode(a.code)) {
+    clearSession();
+    setBusy(btn, false);
+    showErr('errGmail', 'Ye link kisi aur ' + roleWord + ' ka hai — apna wala link istemal karein jo Master ne aap ko bheja tha.');
+    return;
+  }
+  setBusy(btn, false);
+  await afterVerified(a, email);
 });
 
 // "Partner" ya "Agent" ka label HAR BANDY ke apne record se ata
