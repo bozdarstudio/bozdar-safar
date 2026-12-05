@@ -162,6 +162,27 @@
   .elaan-d { font-size: 12.5px; color: #7A7260; font-weight: 700; margin-top: 2px; }
   .rehnumai { font-size: 14.5px; color: #33473B; }
   .rehnumai li { margin: 0 0 8px 18px; }
+  /* --- Naya Driver Register form (9 marhalay) --- */
+  input[type="file"] { padding: 10px 12px; font-size: 14.5px; }
+  input[type="date"] { padding: 12px; }
+  .regprog { background: #E3DECB; border-radius: 8px; height: 10px; margin: 8px 0 4px; overflow: hidden; }
+  .regprog > div { background: #0B5D2E; height: 100%; width: 0%; transition: width .25s; }
+  .regstept { font-weight: 900; color: #0B3D24; font-size: 15.5px; margin-top: 10px; }
+  .chkrow { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 15px; font-weight: 700; color: #16281D; }
+  .chkrow input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 2px; }
+  .radiorow { display: flex; gap: 8px; margin-top: 8px; }
+  .radiorow label {
+    flex: 1; display: flex; gap: 8px; align-items: center; justify-content: center;
+    border: 1.8px solid #7A7260; border-radius: 10px; padding: 11px 8px;
+    margin: 0; cursor: pointer; font-size: 15px;
+  }
+  .radiorow input { width: 19px; height: 19px; }
+  .stepnav { display: flex; gap: 8px; }
+  .stepnav button { flex: 1; }
+  .infobox {
+    background: #FFF6DE; border: 1.5px solid #C9A227; border-radius: 10px;
+    padding: 11px 12px; font-size: 14.5px; font-weight: 700; color: #4A3800; margin-top: 12px;
+  }
   footer { text-align: center; color: #33473B; font-size: 13px; font-weight: 600; padding: 0 16px 26px; }
 </style>
 </head>
@@ -329,24 +350,180 @@
     </div>
 
     <div class="card" id="addDriverCard">
-      <h3>Naya Driver Jorne Ki Darkhwast</h3>
-      <p class="note">Naye driver ki maloomat bharein — darkhwast Malik ko WhatsApp par jayegi. Driver ki registration aur approve sirf Master se hoga; is page se koi driver khud shamil nahi hota.</p>
-      <label for="inDrvName">Driver Ka Naam</label>
-      <input id="inDrvName" type="text" placeholder="Poora naam" autocomplete="off">
-      <label for="inDrvMobile">Driver Ka Mobile Number</label>
-      <input id="inDrvMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="off">
-      <label for="inDrvVehicle">Gaari Ki Qisam</label>
-      <select id="inDrvVehicle">
-        <option value="Rickshaw">Rickshaw</option>
-        <option value="Bike">Bike</option>
-        <option value="Car">Car</option>
-        <option value="Taxi">Taxi</option>
-        <option value="Van">Van</option>
-      </select>
-      <label for="inDrvArea">Ilaqa / Sheher</label>
-      <input id="inDrvArea" type="text" placeholder="Masalan: Gulistan-e-Johar, Karachi" autocomplete="off">
-      <div id="errAddDriver" class="err"></div>
-      <button id="btnAddDriver" class="btn-main">Darkhwast Malik Ko Bhejein (WhatsApp)</button>
+      <h3>Naya Driver Register Karein</h3>
+      <p class="note">Ye wohi form hai jo Driver app mein registration par bharna parta hai — saare <b>9 marhalay</b>. Form mukammal karein to driver ka record <b>aap ke code se</b> ban jayega aur neeche <b>Mere Drivers</b> mein nazar ayega. Record pehle <b>pending</b> haalat mein banta hai: driver apni Driver app mein login karke <b>live selfie</b> mukammal karega, phir Master tasdeeq karke ID active karega.</p>
+      <div class="regstept" id="rgStepTitle">Marhala 1 / 9 — Mobile Number</div>
+      <div class="regprog"><div id="rgProgFill"></div></div>
+
+      <!-- Marhala 1: Mobile -->
+      <div class="regstep" id="rgStep1">
+        <label for="rgMobile">Driver Ka Mobile Number</label>
+        <input id="rgMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="off">
+        <p class="note" style="margin-top:8px;">Wohi number likhein jo driver khud istemal karta hai — us ki ID isi number se bandhegi.</p>
+      </div>
+
+      <!-- Marhala 2: Gmail (OTP yahan nahi — driver app mein claim karega) -->
+      <div class="regstep hidden" id="rgStep2">
+        <label for="rgEmail">Driver Ka Apna Gmail</label>
+        <input id="rgEmail" type="email" placeholder="driver@gmail.com" autocomplete="off">
+        <div class="infobox">Is Gmail par yahan koi code NAHI jayega. Driver pehli dafa Driver app mein isi Gmail ke code se login karke apna ye record khud claim karega — is liye Gmail bilkul durust likhein.</div>
+      </div>
+
+      <!-- Marhala 3: Zaati Maloomat -->
+      <div class="regstep hidden" id="rgStep3">
+        <label for="rgName">Poora Naam (CNIC wala)</label>
+        <input id="rgName" type="text" placeholder="Poora naam" autocomplete="off">
+        <label for="rgFather">Walid Ka Naam</label>
+        <input id="rgFather" type="text" placeholder="Walid ka poora naam" autocomplete="off">
+        <label for="rgCnic">CNIC Number</label>
+        <input id="rgCnic" type="text" inputmode="numeric" placeholder="XXXXX-XXXXXXX-X" autocomplete="off">
+        <label for="rgDob">Date of Birth (Paidaish ki tareekh)</label>
+        <input id="rgDob" type="date">
+        <label for="rgZone">Sheher (Zone)</label>
+        <select id="rgZone"></select>
+        <label for="rgAddress">Mukammal Pata</label>
+        <input id="rgAddress" type="text" placeholder="Ghar / mohalla / ilaqa / sheher" autocomplete="off">
+        <label for="rgEmName">Emergency Contact — Naam (ikhtiyari)</label>
+        <input id="rgEmName" type="text" placeholder="Qareebi bande ka naam" autocomplete="off">
+        <label for="rgEmMobile">Emergency Contact — Mobile (ikhtiyari)</label>
+        <input id="rgEmMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="off">
+      </div>
+
+      <!-- Marhala 4: Kaghazat -->
+      <div class="regstep hidden" id="rgStep4">
+        <label for="rgCnicFront">CNIC — Samne Wali Tasveer (lazmi)</label>
+        <input id="rgCnicFront" type="file" accept="image/*">
+        <label for="rgCnicBack">CNIC — Peeche Wali Tasveer (lazmi)</label>
+        <input id="rgCnicBack" type="file" accept="image/*">
+        <label>Driving Licence hai?</label>
+        <div class="radiorow">
+          <label><input type="radio" name="rgLic" id="rgLicHas" value="has"> Licence hai</label>
+          <label><input type="radio" name="rgLic" id="rgLicNone" value="none" checked> Licence nahi hai</label>
+        </div>
+        <div id="rgLicArea" class="hidden">
+          <label for="rgLicNumber">Licence Number</label>
+          <input id="rgLicNumber" type="text" placeholder="Licence number" autocomplete="off">
+          <label for="rgLicIssue">Licence Issue Date</label>
+          <input id="rgLicIssue" type="date">
+          <label for="rgLicExpiry">Licence Expiry Date</label>
+          <input id="rgLicExpiry" type="date">
+          <label for="rgLicFront">Licence — Samne Wali Tasveer</label>
+          <input id="rgLicFront" type="file" accept="image/*">
+          <label for="rgLicBack">Licence — Peeche Wali Tasveer</label>
+          <input id="rgLicBack" type="file" accept="image/*">
+          <label for="rgLicSelfie">Driver Ki Licence Pakre Hue Tasveer</label>
+          <input id="rgLicSelfie" type="file" accept="image/*">
+        </div>
+        <div class="infobox">📸 <b>Live Selfie:</b> driver ki live selfie (liveness check ke saath) is web page par NAHI ho sakti. Woh driver apni Driver app mein login karke khud mukammal karega — us ke baghair ID active nahi hogi. Yahan sirf aam kagazat ki tasaveer lagti hain.</div>
+      </div>
+
+      <!-- Marhala 5: Gaari -->
+      <div class="regstep hidden" id="rgStep5">
+        <label for="rgVehicle">Gaari Ki Qisam</label>
+        <select id="rgVehicle">
+          <option value="">— Qisam chunein —</option>
+          <option value="Rickshaw">Rickshaw</option>
+          <option value="Bike">Bike</option>
+          <option value="Car">Car</option>
+          <option value="Taxi">Taxi</option>
+          <option value="Van">Van</option>
+        </select>
+        <label for="rgBrand">Brand / Company</label>
+        <input id="rgBrand" type="text" placeholder="Masalan: Sazgar, Honda, Suzuki" autocomplete="off">
+        <label for="rgModel">Model</label>
+        <input id="rgModel" type="text" placeholder="Masalan: City, CD 70, Mehran" autocomplete="off">
+        <label for="rgYear">Saal (Year)</label>
+        <input id="rgYear" type="number" inputmode="numeric" placeholder="Masalan: 2021" autocomplete="off">
+        <label for="rgColor">Rang</label>
+        <select id="rgColor">
+          <option value="">— Rang chunein —</option>
+          <option value="Safed">Safed</option>
+          <option value="Kaala">Kaala</option>
+          <option value="Golden">Golden</option>
+          <option value="Silver">Silver</option>
+          <option value="Sabz">Sabz</option>
+          <option value="Laal">Laal</option>
+          <option value="Neela">Neela</option>
+          <option value="Peela">Peela</option>
+          <option value="Brown">Brown</option>
+          <option value="Cream">Cream</option>
+          <option value="Narangi">Narangi</option>
+          <option value="Grey">Grey</option>
+          <option value="Gehra Neela">Gehra Neela</option>
+          <option value="Halka Neela">Halka Neela</option>
+          <option value="Gehra Sabz">Gehra Sabz</option>
+          <option value="Maroon">Maroon</option>
+          <option value="Gulabi">Gulabi</option>
+          <option value="Jamni">Jamni</option>
+          <option value="Beige">Beige</option>
+          <option value="Doosra">Doosra</option>
+        </select>
+        <label for="rgPlate">Number Plate</label>
+        <input id="rgPlate" type="text" placeholder="Masalan: ABC-123" autocomplete="off">
+        <label for="rgSeating">Seating Capacity (kitni sawariyan)</label>
+        <select id="rgSeating"></select>
+        <label for="rgOwnership">Gaari Kis Ki Hai?</label>
+        <select id="rgOwnership">
+          <option value="">— Chunein —</option>
+          <option value="Self">Meri apni hai</option>
+          <option value="Family">Ghar ki hai</option>
+          <option value="Rented">Kiraye ki hai</option>
+          <option value="Company">Company ki hai</option>
+        </select>
+        <div id="rgVehOwnerWrap" class="hidden">
+          <label for="rgVehOwner">Gaari Ke Maalik Ka Naam</label>
+          <input id="rgVehOwner" type="text" placeholder="Asal maalik ka poora naam" autocomplete="off">
+        </div>
+        <div id="rgFeatWrap" class="hidden">
+          <label>Khasoosiyat (ikhtiyari — sirf Car / Taxi / Van)</label>
+          <div class="chkrow"><input type="checkbox" id="rgFeatAc"><span>AC hai</span></div>
+          <div class="chkrow"><input type="checkbox" id="rgFeatLuggage"><span>Saman (Luggage) ki jagah hai</span></div>
+        </div>
+      </div>
+
+      <!-- Marhala 6: Gaari Ki Tasaveer -->
+      <div class="regstep hidden" id="rgStep6">
+        <label for="rgRegFront">Gaari Ki Registration Book — Samne (lazmi)</label>
+        <input id="rgRegFront" type="file" accept="image/*">
+        <label for="rgProfilePhoto">Driver Ki Aam Photo (lazmi)</label>
+        <input id="rgProfilePhoto" type="file" accept="image/*">
+        <label for="rgRegBack">Registration Book — Peeche (ikhtiyari)</label>
+        <input id="rgRegBack" type="file" accept="image/*">
+        <label for="rgVehiclePhoto">Gaari Ki Tasveer (ikhtiyari)</label>
+        <input id="rgVehiclePhoto" type="file" accept="image/*">
+        <label for="rgFitness">Fitness Certificate Ki Tasveer (ikhtiyari)</label>
+        <input id="rgFitness" type="file" accept="image/*">
+        <label for="rgInsurance">Insurance Ki Tasveer (ikhtiyari)</label>
+        <input id="rgInsurance" type="file" accept="image/*">
+        <label for="rgCharacter">Police Character Certificate Ki Tasveer (ikhtiyari)</label>
+        <input id="rgCharacter" type="file" accept="image/*">
+      </div>
+
+      <!-- Marhala 7: Password — device-local hai, yahan nahi banta -->
+      <div class="regstep hidden" id="rgStep7">
+        <div class="infobox">🔒 <b>Password is form mein NAHI banta.</b> Driver ka password us ke apne phone (Driver app) par banta hai — asal password kabhi kisi server par nahi jata, sirf us ka nishan (fingerprint) jata hai. Driver pehli dafa app mein login karke apna password khud lagayega. Aap ko driver ka password janna ya likhna nahi hai.</div>
+      </div>
+
+      <!-- Marhala 8: Jaiza -->
+      <div class="regstep hidden" id="rgStep8">
+        <p class="note">Saari maloomat dobara dekh lein — ghalti ho to Peeche ja kar theek kar lein.</p>
+        <div class="kv" id="rgReview"></div>
+      </div>
+
+      <!-- Marhala 9: Sharait -->
+      <div class="regstep hidden" id="rgStep9">
+        <p class="note">Driver ko Boz Safar ki sharait parh/suna kar samjhayein aur us ki tasdeeq lein — baghair tasdeeq ke registration NAHI hogi.</p>
+        <div class="chkrow"><input type="checkbox" id="rgTerms"><span>Driver ne Boz Safar ki tamam Sharait parh/sun lein aur woh unhein qabool karta hai.</span></div>
+        <div class="chkrow"><input type="checkbox" id="rgAmanat"><span>Driver ko Rs 500 Amanat ki shart samjha di gayi hai — ye sirf us ki amanat hai, us mein se sirf fees kategi aur baqi raqam chhorne par wapas milegi. (Amanat Master ke paas jama hogi, is page se nahi.)</span></div>
+      </div>
+
+      <div id="errReg" class="err"></div>
+      <div id="okReg" class="okmsg"></div>
+      <div class="stepnav">
+        <button id="btnRgBack" class="btn-line hidden">← Peeche</button>
+        <button id="btnRgNext" class="btn-main">Aage Barhein →</button>
+        <button id="btnRgSubmit" class="btn-gold hidden">✓ Driver Register Karein</button>
+      </div>
     </div>
 
     <div class="card" id="baqiCard">
@@ -1577,29 +1754,339 @@ $('btnWaShare').addEventListener('click', () => {
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 });
 
-// --- Naya Driver Jorne Ki Darkhwast (2026-12-04)
-// Form ki maloomat Malik (Boz) ke WhatsApp par tayyar message
-// ki surat mein jati hai — yehi asal rasta hai, kyun ke panel
-// ke access se kisi aisi table mein likhna mumkin nahi jahan
-// se Master darkhwast dekhe. Registration/approve sirf
-// Master se hota hai — yahan koi approve button NAHI hai.
-$('btnAddDriver').addEventListener('click', () => {
-  hideErr('errAddDriver');
-  if (!currentAgent) return;
-  const name = $('inDrvName').value.trim();
-  const mobile = $('inDrvMobile').value;
-  const vehicle = $('inDrvVehicle').value;
-  const area = $('inDrvArea').value.trim();
-  if (name.length < 3) { showErr('errAddDriver', 'Driver ka poora naam likhein.'); return; }
-  if (normMobile(mobile).length < 10) { showErr('errAddDriver', 'Driver ka sahi mobile number likhein — wohi jo woh istemal karta hai.'); return; }
-  const a = currentAgent;
-  const text = 'Assalam-o-Alaikum Malik, main ' + (a.name || '') + ' (Boz Safar ' + roleWord + ' ' + a.code + ') ek naya driver jorna chahta hoon:\n'
-    + 'Naam: ' + name + '\n'
-    + 'Mobile: ' + normMobile(mobile) + '\n'
-    + 'Gaari: ' + vehicle + '\n'
-    + 'Ilaqa: ' + (area || '—') + '\n'
-    + 'Meherbani karke isay Master se register / approve kar dein.';
-  window.open('https://wa.me/923329467211?text=' + encodeURIComponent(text), '_blank');
+// --- Naya Driver Register (2026-12-05, Boz ka hukm)
+// Driver app ke registration wizard wala hi form — 9 marhalay:
+// 1 Mobile, 2 Gmail (plain field — OTP yahan NAHI; driver app
+// mein login karke record claim karega), 3 Zaati Maloomat,
+// 4 Kaghazat (CNIC front/back + licence; LIVE SELFIE web par
+// nahi ho sakti — woh driver app mein karega), 5 Gaari,
+// 6 Gaari ki Tasaveer, 7 Password (info only — password driver
+// ke apne phone par banta hai, device-local hai), 8 Jaiza,
+// 9 Sharait. Tasaveer pehle 'driver-docs' bucket mein
+// partner-registrations/<mera code>/<driver mobile>/ par jati
+// hain (uploadAgentPhoto wala hi rasta), phir record
+// partner_register_driver RPC se banta hai — agent_code hamesha
+// server par MERI apni ID se lagta hai.
+const REG_STEP_TITLES = ['Mobile Number', 'Driver Ka Gmail', 'Zaati Maloomat', 'Kaghazat', 'Gaari Ki Tafseel', 'Gaari Ki Tasaveer', 'Password', 'Jaiza', 'Sharait'];
+const REG_ZONES = ['Karachi', 'Hyderabad', 'Sukkur', 'Larkana', 'Nawabshah', 'Mirpurkhas', 'Lahore', 'Faisalabad', 'Rawalpindi', 'Islamabad', 'Multan', 'Gujranwala', 'Sialkot', 'Bahawalpur', 'Sargodha', 'Peshawar', 'Mardan', 'Abbottabad', 'Quetta', 'Gwadar', 'Doosra Sheher'];
+let regStep = 1;
+
+(function initRegForm() {
+  const z = $('rgZone');
+  z.innerHTML = '<option value="">— Sheher chunein —</option>'
+    + REG_ZONES.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+  const s = $('rgSeating');
+  let sh = '<option value="">— Chunein —</option>';
+  for (let n = 1; n <= 20; n++) sh += '<option value="' + n + '">' + n + '</option>';
+  s.innerHTML = sh;
+})();
+function regLicHas() { return $('rgLicHas').checked; }
+$('rgLicHas').addEventListener('change', () => $('rgLicArea').classList.toggle('hidden', !regLicHas()));
+$('rgLicNone').addEventListener('change', () => $('rgLicArea').classList.toggle('hidden', !regLicHas()));
+$('rgOwnership').addEventListener('change', () => {
+  const v = $('rgOwnership').value;
+  $('rgVehOwnerWrap').classList.toggle('hidden', !(v && v !== 'Self'));
+});
+// Khasoosiyat (AC / Saman ki jagah) sirf Car, Taxi, Van par
+// hoti hain — Rickshaw/Bike par woh hissa chhupa rehta hai
+// aur nishan bhi khud saaf ho jate hain (Driver app wala
+// hi usool)।
+function regVehHasFeatures() {
+  const t = $('rgVehicle').value;
+  return t === 'Car' || t === 'Taxi' || t === 'Van';
+}
+$('rgVehicle').addEventListener('change', () => {
+  const show = regVehHasFeatures();
+  $('rgFeatWrap').classList.toggle('hidden', !show);
+  if (!show) { $('rgFeatAc').checked = false; $('rgFeatLuggage').checked = false; }
+});
+function showRegStep(n) {
+  regStep = n;
+  for (let i = 1; i <= 9; i++) {
+    $('rgStep' + i).classList.toggle('hidden', i !== n);
+  }
+  $('rgStepTitle').textContent = 'Marhala ' + n + ' / 9 — ' + REG_STEP_TITLES[n - 1];
+  $('rgProgFill').style.width = Math.round(n / 9 * 100) + '%';
+  $('btnRgBack').classList.toggle('hidden', n === 1);
+  $('btnRgNext').classList.toggle('hidden', n === 9);
+  $('btnRgSubmit').classList.toggle('hidden', n !== 9);
+  hideErr('errReg');
+  if (n === 8) buildRegReview();
+  window.scrollTo(0, 0);
+}
+function regFile(id) {
+  const el = $(id);
+  return (el && el.files && el.files.length) ? el.files[0] : null;
+}
+async function validateRegStep(n) {
+  if (n === 1) {
+    const d = normMobile($('rgMobile').value);
+    if (!(d.length === 11 && d.indexOf('03') === 0)) return 'Driver ka sahi mobile number likhein (03xx xxxxxxx — 11 digits).';
+    return '';
+  }
+  if (n === 2) {
+    const e = $('rgEmail').value.trim().toLowerCase();
+    if (!(e.length >= 5 && e.includes('@') && e.split('@').pop().includes('.'))) return 'Driver ka sahi Gmail likhein — record isi se claim hoga.';
+    return '';
+  }
+  if (n === 3) {
+    if ($('rgName').value.trim().length < 3) return 'Driver ka poora naam likhein.';
+    if ($('rgFather').value.trim().length < 3) return 'Walid ka naam likhein — CNIC tasdeeq ke liye lazmi hai.';
+    const cd = $('rgCnic').value.replace(/[^0-9]/g, '');
+    if (cd.length !== 13) return 'CNIC number 13 digits ka likhein.';
+    if (!$('rgDob').value) return 'Date of birth chunein.';
+    if (!$('rgZone').value) return 'Sheher (zone) chunein.';
+    if ($('rgAddress').value.trim().length < 8) return 'Mukammal pata likhein.';
+    const emN = $('rgEmName').value.trim();
+    const emM = normMobile($('rgEmMobile').value);
+    if ((emN || emM) && !(emM.length === 11 && emM.indexOf('03') === 0)) return 'Emergency contact ka sahi mobile number likhein, ya dono khane khaali chhor dein.';
+    // CNIC ki dohrai ki pehli jaanch (app wala cnic_taken rasta) —
+    // asal rok server RPC mein bhi hai; check na ho sake to aage
+    // barh jayein, jhooti rok nahi banti.
+    try {
+      const taken = await rpc('cnic_taken', { p_cnic_digits: cd, p_own_driver_id: '' });
+      if (taken === true) return 'Ye CNIC pehle se kisi driver ID par darj hai — doosri ID nahi ban sakti.';
+    } catch (e) {}
+    return '';
+  }
+  if (n === 4) {
+    if (!regFile('rgCnicFront')) return 'CNIC ki samne wali tasveer lagayein.';
+    if (!regFile('rgCnicBack')) return 'CNIC ki peeche wali tasveer lagayein.';
+    if (regLicHas()) {
+      if (!$('rgLicNumber').value.trim()) return 'Licence number likhein.';
+      if (!$('rgLicIssue').value) return 'Licence ki issue date chunein.';
+      if (!$('rgLicExpiry').value) return 'Licence ki expiry date chunein.';
+      if (!regFile('rgLicFront')) return 'Licence ki samne wali tasveer lagayein.';
+      if (!regFile('rgLicBack')) return 'Licence ki peeche wali tasveer lagayein.';
+      if (!regFile('rgLicSelfie')) return 'Driver ki licence pakre hue tasveer lagayein.';
+    }
+    return '';
+  }
+  if (n === 5) {
+    if (!$('rgVehicle').value) return 'Gaari ki qisam chunein.';
+    if (!$('rgBrand').value.trim()) return 'Gaari ka brand/company likhein.';
+    if (!$('rgModel').value.trim()) return 'Gaari ka model likhein.';
+    const y = $('rgYear').value.trim();
+    if (!/^[0-9]{4}$/.test(y)) return 'Gaari ka saal (year) likhein — masalan 2021.';
+    if (!$('rgColor').value.trim()) return 'Gaari ka rang likhein.';
+    if (!$('rgPlate').value.trim()) return 'Gaari ka number plate likhein.';
+    if (!$('rgSeating').value) return 'Seating capacity chunein.';
+    const ow = $('rgOwnership').value;
+    if (!ow) return 'Gaari kis ki hai — ye chunein.';
+    if (ow !== 'Self' && $('rgVehOwner').value.trim().length < 3) return 'Gaari ke maalik ka naam likhein.';
+    // Plate ki dohrai ki pehli jaanch (app wala plate_taken rasta).
+    try {
+      const taken = await rpc('plate_taken', { p_plate: $('rgPlate').value.trim(), p_own_driver_id: '' });
+      if (taken === true) return 'Ye number plate pehle se kisi driver ID par darj hai.';
+    } catch (e) {}
+    return '';
+  }
+  if (n === 6) {
+    if (!regFile('rgRegFront')) return 'Gaari ki registration book ki samne wali tasveer lagayein.';
+    if (!regFile('rgProfilePhoto')) return 'Driver ki aam photo lagayein.';
+    return '';
+  }
+  return '';
+}
+function regReviewRow(k, v) {
+  return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v || '—') + '</span></div>';
+}
+function buildRegReview() {
+  const lic = regLicHas()
+    ? ('Hai — ' + $('rgLicNumber').value.trim() + ' (expiry ' + $('rgLicExpiry').value + ')')
+    : 'Nahi hai';
+  const feats = regVehHasFeatures()
+    ? [$('rgFeatAc').checked ? 'AC' : '', $('rgFeatLuggage').checked ? 'Luggage' : ''].filter(x => x).join(', ')
+    : '';
+  const docs = [
+    ['CNIC samne', regFile('rgCnicFront')], ['CNIC peeche', regFile('rgCnicBack')],
+    ['Registration book samne', regFile('rgRegFront')], ['Registration book peeche', regFile('rgRegBack')],
+    ['Gaari ki tasveer', regFile('rgVehiclePhoto')], ['Driver ki photo', regFile('rgProfilePhoto')],
+    ['Fitness', regFile('rgFitness')], ['Insurance', regFile('rgInsurance')], ['Character certificate', regFile('rgCharacter')]
+  ];
+  if (regLicHas()) {
+    docs.splice(2, 0, ['Licence samne', regFile('rgLicFront')], ['Licence peeche', regFile('rgLicBack')], ['Licence pakre tasveer', regFile('rgLicSelfie')]);
+  }
+  $('rgReview').innerHTML =
+    regReviewRow('Mobile', normMobile($('rgMobile').value))
+    + regReviewRow('Gmail', $('rgEmail').value.trim().toLowerCase())
+    + regReviewRow('Naam', $('rgName').value.trim())
+    + regReviewRow('Walid ka naam', $('rgFather').value.trim())
+    + regReviewRow('CNIC', $('rgCnic').value.trim())
+    + regReviewRow('Date of birth', $('rgDob').value)
+    + regReviewRow('Sheher', $('rgZone').value)
+    + regReviewRow('Pata', $('rgAddress').value.trim())
+    + regReviewRow('Emergency', [$('rgEmName').value.trim(), normMobile($('rgEmMobile').value)].filter(x => x).join(' · '))
+    + regReviewRow('Licence', lic)
+    + regReviewRow('Gaari', [$('rgVehicle').value, $('rgBrand').value.trim(), $('rgModel').value.trim(), $('rgYear').value.trim(), $('rgColor').value.trim()].filter(x => x).join(' · '))
+    + regReviewRow('Number plate', $('rgPlate').value.trim())
+    + regReviewRow('Seating', $('rgSeating').value)
+    + regReviewRow('Malikiyat', $('rgOwnership').value + ($('rgOwnership').value !== 'Self' && $('rgOwnership').value ? ' — ' + $('rgVehOwner').value.trim() : ''))
+    + (feats ? regReviewRow('Khasoosiyat', feats) : '')
+    + regReviewRow('Tasaveer', docs.map(d => d[0] + ': ' + (d[1] ? '✓ lagi' : 'nahi')).join(' · '))
+    + regReviewRow('Mere code se judega', currentAgent ? currentAgent.code : '—')
+    + regReviewRow('Live selfie', 'Baad mein — driver app mein khud karega');
+}
+$('btnRgNext').addEventListener('click', async () => {
+  hideErr('errReg'); hideOk('okReg');
+  if (!currentAgent) { showErr('errReg', 'Pehle login karein.'); return; }
+  const btn = $('btnRgNext');
+  setBusy(btn, true, 'Jaanch ho rahi hai…');
+  const err = await validateRegStep(regStep);
+  setBusy(btn, false);
+  if (err) { showErr('errReg', err); return; }
+  if (regStep < 9) showRegStep(regStep + 1);
+});
+$('btnRgBack').addEventListener('click', () => {
+  hideErr('errReg');
+  if (regStep > 1) showRegStep(regStep - 1);
+});
+// Ek kagaz ki tasveer bucket mein — uploadAgentPhoto wala hi
+// rasta (POST /storage/v1/object/driver-docs/<path>, session
+// bearer, x-upsert). Path: partner-registrations/<mera code>/
+// <driver mobile>/<kind>.<ext>
+async function uploadRegDoc(file, kind, mobileDigits) {
+  if (!file) return '';
+  await ensureSession();
+  let ext = (file.name || '').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!ext || ext.length > 5) ext = 'jpg';
+  const path = 'partner-registrations/' + normCode(currentAgent.code) + '/' + mobileDigits + '/' + kind + '.' + ext;
+  const r = await fetch(SUPABASE_URL + '/storage/v1/object/driver-docs/' + path, {
+    method: 'POST',
+    headers: {
+      'apikey': ANON_KEY,
+      'Authorization': 'Bearer ' + bearer(),
+      'Content-Type': file.type || 'image/jpeg',
+      'x-upsert': 'true'
+    },
+    body: file
+  });
+  if (!r.ok) throw new Error('Ek tasveer upload nahi ho saki (' + kind + ') — internet check karke dobara koshish karein. Driver abhi darj NAHI hua.');
+  return path;
+}
+// partner_register_driver ki khaas call — server ka asal
+// paigham (masalan "Ye CNIC pehle se darj hai") user ko
+// dikhana hai, is liye aam rpc() helper (jo sirf status deta
+// hai) ki jagah ye wali call hai.
+async function rpcRegisterDriver(payload) {
+  await ensureSession();
+  const r = await fetch(REST + '/rpc/partner_register_driver', {
+    method: 'POST',
+    headers: {
+      'apikey': ANON_KEY,
+      'Authorization': 'Bearer ' + bearer(),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ p_payload: payload })
+  });
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    const msg = (j && (j.message || j.details)) ? String(j.message || j.details) : '';
+    throw new Error(msg || 'Server se jawab nahi aya — dobara koshish karein.');
+  }
+  return j;
+}
+function resetRegForm() {
+  ['rgMobile', 'rgEmail', 'rgName', 'rgFather', 'rgCnic', 'rgDob', 'rgAddress', 'rgEmName', 'rgEmMobile',
+   'rgLicNumber', 'rgLicIssue', 'rgLicExpiry', 'rgBrand', 'rgModel', 'rgYear', 'rgColor', 'rgPlate',
+   'rgVehOwner'].forEach(id => { $(id).value = ''; });
+  $('rgZone').value = '';
+  $('rgVehicle').value = '';
+  $('rgSeating').value = '';
+  $('rgOwnership').value = '';
+  $('rgVehOwnerWrap').classList.add('hidden');
+  $('rgLicNone').checked = true;
+  $('rgLicArea').classList.add('hidden');
+  $('rgFeatAc').checked = false;
+  $('rgFeatLuggage').checked = false;
+  $('rgFeatWrap').classList.add('hidden');
+  $('rgTerms').checked = false;
+  $('rgAmanat').checked = false;
+  ['rgCnicFront', 'rgCnicBack', 'rgLicFront', 'rgLicBack', 'rgLicSelfie', 'rgRegFront', 'rgRegBack',
+   'rgVehiclePhoto', 'rgFitness', 'rgInsurance', 'rgCharacter', 'rgProfilePhoto'].forEach(id => { $(id).value = ''; });
+  showRegStep(1);
+}
+$('btnRgSubmit').addEventListener('click', async () => {
+  hideErr('errReg'); hideOk('okReg');
+  if (!currentAgent || !session) { showErr('errReg', 'Pehle login karein.'); return; }
+  if (!$('rgTerms').checked || !$('rgAmanat').checked) {
+    showErr('errReg', 'Dono tasdeeqein lazmi hain — Sharait aur Amanat wale dono khano par nishan lagayein.');
+    return;
+  }
+  // Aakhri jaanch: tamam marhalay ek saath (koi khana peeche
+  // badal gaya ho to yahin pakra jaye).
+  for (let n = 1; n <= 6; n++) {
+    const err = await validateRegStep(n);
+    if (err) { showRegStep(n); showErr('errReg', err); return; }
+  }
+  const btn = $('btnRgSubmit');
+  setBusy(btn, true, 'Tasaveer ja rahi hain…');
+  const mobile = normMobile($('rgMobile').value);
+  try {
+    const lic = regLicHas();
+    const paths = {};
+    paths.cnic_front_path = await uploadRegDoc(regFile('rgCnicFront'), 'cnic_front', mobile);
+    paths.cnic_back_path = await uploadRegDoc(regFile('rgCnicBack'), 'cnic_back', mobile);
+    if (lic) {
+      paths.licence_front_path = await uploadRegDoc(regFile('rgLicFront'), 'licence_front', mobile);
+      paths.licence_back_path = await uploadRegDoc(regFile('rgLicBack'), 'licence_back', mobile);
+      paths.licence_selfie_path = await uploadRegDoc(regFile('rgLicSelfie'), 'licence_selfie', mobile);
+      paths.licence_photo_path = paths.licence_front_path;
+    }
+    paths.reg_front_path = await uploadRegDoc(regFile('rgRegFront'), 'reg_front', mobile);
+    paths.reg_back_path = await uploadRegDoc(regFile('rgRegBack'), 'reg_back', mobile);
+    paths.vehicle_photo_path = await uploadRegDoc(regFile('rgVehiclePhoto'), 'vehicle', mobile);
+    paths.fitness_photo_path = await uploadRegDoc(regFile('rgFitness'), 'fitness_cert', mobile);
+    paths.insurance_photo_path = await uploadRegDoc(regFile('rgInsurance'), 'insurance', mobile);
+    paths.character_photo_path = await uploadRegDoc(regFile('rgCharacter'), 'character', mobile);
+    paths.profile_photo_path = await uploadRegDoc(regFile('rgProfilePhoto'), 'profile', mobile);
+
+    setBusy(btn, true, 'Record ban raha hai…');
+    const feats = regVehHasFeatures()
+      ? [$('rgFeatAc').checked ? 'AC' : '', $('rgFeatLuggage').checked ? 'Luggage' : ''].filter(x => x).join(',')
+      : '';
+    const payload = Object.assign({
+      name: $('rgName').value.trim(),
+      mobile: mobile,
+      email: $('rgEmail').value.trim().toLowerCase(),
+      father_name: $('rgFather').value.trim(),
+      cnic_number: $('rgCnic').value.replace(/[^0-9]/g, ''),
+      dob: $('rgDob').value,
+      zone: $('rgZone').value,
+      full_address: $('rgAddress').value.trim(),
+      emergency_name: $('rgEmName').value.trim(),
+      emergency_mobile: normMobile($('rgEmMobile').value),
+      licence_status: lic ? 'has' : 'none',
+      licence_number: lic ? $('rgLicNumber').value.trim() : '',
+      licence_issue_date: lic ? $('rgLicIssue').value : '',
+      licence_expiry_date: lic ? $('rgLicExpiry').value : '',
+      vehicle: $('rgVehicle').value,
+      vehicle_brand: $('rgBrand').value.trim(),
+      vehicle_model: $('rgModel').value.trim(),
+      vehicle_year: $('rgYear').value.trim(),
+      vehicle_color: $('rgColor').value.trim(),
+      plate: $('rgPlate').value.trim(),
+      seating_capacity: $('rgSeating').value,
+      vehicle_ownership: $('rgOwnership').value,
+      vehicle_owner_name: $('rgOwnership').value !== 'Self' ? $('rgVehOwner').value.trim() : '',
+      vehicle_features: feats,
+      terms_accepted: true
+    }, paths);
+    const newId = await rpcRegisterDriver(payload);
+    setBusy(btn, false);
+    const drvName = $('rgName').value.trim();
+    resetRegForm();
+    // List refresh — naya driver agent_code ki wajah se khud
+    // "Mere Drivers" mein aa jayega; kamyabi ka paigham refresh
+    // ke BAAD dikhayein taake woh mit na jaye.
+    try { await renderProfile(); } catch (e) {}
+    showRegStep(1);
+    showOk('okReg', '✓ Driver darj ho gaya — ' + drvName + ' (ID: ' + String(newId || '') + '). Driver apni Driver app mein login karke live selfie mukammal karega, phir Master tasdeeq karke ID active karega. Naya driver neeche Mere Drivers mein aa gaya hai.');
+  } catch (e) {
+    setBusy(btn, false);
+    showErr('errReg', (e && e.message) ? e.message : 'Registration nahi ho saki — dobara koshish karein.');
+  }
 });
 
 // --- Logout
