@@ -1,0 +1,27 @@
+name: temp-rename-driver
+
+on:
+  push:
+    paths:
+      - driver-v14109-source.zip
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Rename driver source archive
+        run: mv driver-v14109-source.zip driver-project.zip
+      - name: Commit and push renamed archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add driver-project.zip
+          git add driver-v14109-source.zip
+          git commit -m "driver source v1.4.109"
+          git push
