@@ -1,0 +1,35 @@
+name: Temp Rename Driver Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace driver-project.zip with driver-v14113-source.zip
+        run: |
+          SIZE=$(stat -c%s driver-v14113-source.zip)
+          echo "driver-v14113-source.zip size: $SIZE bytes"
+          if [ "$SIZE" != "17734323" ]; then
+            echo "ERROR: expected 17734323 bytes, got $SIZE"
+            exit 1
+          fi
+          cp driver-v14113-source.zip driver-project.zip
+          NEW_SIZE=$(stat -c%s driver-project.zip)
+          echo "driver-project.zip size: $NEW_SIZE bytes"
+          if [ "$NEW_SIZE" != "17734323" ]; then
+            echo "ERROR: copied file size mismatch: $NEW_SIZE"
+            exit 1
+          fi
+      - name: Commit driver-project.zip
+        run: |
+          git config user.name "bozdarstudio"
+          git config user.email "bozdarstudio@users.noreply.github.com"
+          git add driver-project.zip
+          git commit -m "Replace driver-project.zip with driver-v14113-source.zip"
+          git push
