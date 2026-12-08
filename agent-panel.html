@@ -1018,7 +1018,7 @@ $('btnFind').addEventListener('click', async () => {
     $('cfName').textContent = a.name || '—';
     $('cfCode').textContent = a.code;
     $('cfCity').textContent = a.city ? ('Sheher: ' + a.city) : '';
-    $('inEmail').value = a.email || '';
+    $('inEmail').value = ''; // D-4: record email prefill NAHI (leak band)
     otpSent = false; otpAttempts = 0; otpBlocked = false;
     $('otpArea').classList.add('hidden');
     $('inCode').value = '';
@@ -1118,7 +1118,13 @@ async function afterVerified(agent, email) {
   if (!agent) { showScreen('scr-login'); return; }
   // Password raste wali sakhti (app se): record ki email kisi aur ki
   // ho to ye dakhla is ID ka nahi.
-  if (agent.email && agent.email !== email) {
+  // D-4: lookup RPCs ab email nahi detin — tasdeeq is tarah:
+  // user ke likhe email se record dhoondo, id wohi hona chahiye.
+  let emailOk = agent.email ? agent.email === email : false;
+  if (!agent.email) {
+    try { const m = await findAgentByEmail(email); emailOk = !!(m && m.id === agent.id); } catch (e) { emailOk = false; }
+  }
+  if (!emailOk) {
     clearSession();
     showScreen('scr-login');
     showErr('errLogin', 'Ye Gmail is ID ki nahi hai — wohi Gmail istemal karein jo Master ke record mein hai, ya Master se rabta karein.');
@@ -1406,18 +1412,17 @@ $('btnGmailVerify').addEventListener('click', async () => {
 // us ke page par "Partner", warna "Agent" — taake Partner ko
 // bura na lage, aur baqi agents ko "Agent" hi dikhe. Andar ka
 // record sab ka agent wala hi rehta hai.
-// PARTNER_CODES do kaam karta hai: (1) Partner-wale ikhtiyarat
+// purana fallback do kaam karta hai: (1) Partner-wale ikhtiyarat
 // (driver band/active, ID repair) ki sarhad — backend RPCs bhi
 // sirf in codes par chalte hain; (2) role column ki migration
 // (sql-agents-role.sql) lagne se pehle ka fallback, taake asal
-// Partner (Dilshad, BS60921) ko galti se "Agent" na dikhe.
+// Partner (Dilshad, partner record) ko galti se "Agent" na dikhe.
 // Migration ke baad fallback hataya ja sakta hai.
-const PARTNER_CODES = ['BS60921'];
 let roleWord = 'Agent';
 function isPartnerRecord(a) {
   if (!a) return false;
   if (String(a.role || '').trim().toLowerCase() === 'partner') return true;
-  return PARTNER_CODES.indexOf(normCode(a.code || '')) >= 0;
+  return false;
 }
 // FEE (malik ka faisla 2026-12-04): Partner 3%, Agent 2% —
 // 10% service fee ki taqseem se. Master ne is record par koi
@@ -1668,7 +1673,7 @@ async function renderProfile() {
 
 // --- Partner: apne driver ki ID band / wapas active (sirf Partner)
 // Backend RPC partner_set_driver_active bhi sirf Partner code
-// (BS60921) par chalta hai aur sirf usi ke drivers par.
+// (partner record) par chalta hai aur sirf usi ke drivers par.
 $('drvList').addEventListener('click', async (ev) => {
   const t = ev.target;
   const btn = t.closest ? (t.closest('.drv-toggle') || t.closest('.drv-repair')) : null;
@@ -2085,7 +2090,6 @@ $('btnLogout').addEventListener('click', () => {
   try {
     const qs = new URLSearchParams(location.search);
     urlCode = normCode(qs.get('code') || '');
-    if (urlCode && PARTNER_CODES.indexOf(urlCode) >= 0) { try { applyRole({ code: urlCode }); } catch (e) {} }
   } catch (e) { urlCode = ''; }
 
   const saved = loadSession();
