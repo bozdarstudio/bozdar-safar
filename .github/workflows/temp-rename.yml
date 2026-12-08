@@ -1,0 +1,27 @@
+name: Temp rename sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify versions and rename
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          unzip -p passenger-v1488-source.zip pubspec.yaml | grep '^version:'
+          unzip -p passenger-v1488-source.zip pubspec.yaml | grep -q '^version: 1.4.88+111'
+          gh release download split-check --pattern 'driver-v14117-source.zip' --clobber
+          unzip -p driver-v14117-source.zip pubspec.yaml | grep '^version:'
+          unzip -p driver-v14117-source.zip pubspec.yaml | grep -q '^version: 1.4.117+140'
+          mv passenger-v1488-source.zip passenger-project.zip
+          mv driver-v14117-source.zip driver-project.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add passenger-project.zip passenger-v1488-source.zip driver-project.zip
+          git commit -m "[skip ci] Passenger 1.4.88+111 and Driver 1.4.117+140 sources"
+          git push
