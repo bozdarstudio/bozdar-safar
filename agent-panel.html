@@ -1427,6 +1427,8 @@ $('btnGmailSend').addEventListener('click', async () => {
   }
   otpSent = true; otpAttempts = 0; otpBlocked = false;
   $('gmailOtpArea').classList.remove('hidden');
+  $('inGmailFirst').classList.add('hidden');
+  btn.classList.add('hidden');
   showOk('okGmail', 'Code aap ke Gmail par bhej diya gaya hai — Gmail khol kar 6 numberon wala code yahan likhein. Agar Gmail par code na aye to malik se code le kar wohi yahan likh dein — wohi chalega.');
   startCooldown(btn);
 });
