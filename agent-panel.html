@@ -288,6 +288,13 @@
 
   <!-- SCREEN 3: Profile / ID -->
   <div id="scr-profile" class="hidden">
+    <div style="position:fixed;left:0;right:0;bottom:0;background:#0B3D24;display:flex;justify-content:space-around;padding:10px 4px;z-index:99;">
+      <button class="btn-gold btn-small" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button>
+      <button class="btn-gold btn-small" onclick="showSection('driversCard')">👥 Mere Drivers</button>
+      <button class="btn-gold btn-small" onclick="showSection('linksCard')">🔗 Link</button>
+      <button class="btn-gold btn-small" onclick="showSection('rehnumaiCard')">ℹ️ Rehnumai</button>
+    </div>
+
     <div id="bandBar" class="bandbar">Aap ki ID BAND hai — Master se rabta karein.</div>
 
     <div class="card" id="menuCard">
