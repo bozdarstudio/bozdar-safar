@@ -8,8 +8,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
-    background: #F4F1E8;
-    color: #16281D;
+    background: #06281A;
+    color: #FFFFFF;
     font-size: 16px;
     line-height: 1.55;
   }
@@ -25,17 +25,17 @@
   header .tag { color: #F5D76E; font-size: 13.5px; font-weight: 700; margin-top: 2px; }
   main { max-width: 540px; margin: 0 auto; padding: 16px 14px 40px; }
   .card {
-    background: #FFFFFF;
-    border: 1.5px solid #CFC9B4;
+    background: #0B3D24;
+    border: 2px solid #C9A227;
     border-radius: 14px;
     padding: 18px 16px;
     margin-bottom: 16px;
     box-shadow: 0 1px 3px rgba(11,61,36,.08);
   }
-  h2 { font-size: 19px; color: #0B3D24; font-weight: 900; margin-bottom: 6px; }
-  h3 { font-size: 16.5px; color: #0B3D24; font-weight: 800; margin-bottom: 6px; }
-  p.note { font-size: 14px; color: #33473B; }
-  label { display: block; font-weight: 700; font-size: 14.5px; color: #0B3D24; margin: 12px 0 5px; }
+  h2 { font-size: 19px; color: #F5D76E; font-weight: 900; margin-bottom: 6px; }
+  h3 { font-size: 16.5px; color: #F5D76E; font-weight: 800; margin-bottom: 6px; }
+  p.note { font-size: 14px; color: #E8F0E9; }
+  label { display: block; font-weight: 700; font-size: 14.5px; color: #F5D76E; margin: 12px 0 5px; }
   input {
     width: 100%;
     padding: 13px 12px;
@@ -43,7 +43,7 @@
     border: 1.8px solid #7A7260;
     border-radius: 10px;
     background: #FFFFFF;
-    color: #16281D;
+    color: #FFFFFF;
   }
   input:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
   select {
@@ -53,7 +53,7 @@
     border: 1.8px solid #7A7260;
     border-radius: 10px;
     background: #FFFFFF;
-    color: #16281D;
+    color: #FFFFFF;
   }
   select:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
   button {
@@ -105,7 +105,7 @@
     flex: 0 0 auto;
   }
   .idhead { display: flex; gap: 14px; align-items: center; }
-  .idname { font-size: 21px; font-weight: 900; color: #0B3D24; }
+  .idname { font-size: 21px; font-weight: 900; color: #FFFFFF; }
   .codechip {
     display: inline-block; margin-top: 6px;
     background: #0B3D24; color: #F5D76E;
@@ -114,8 +114,8 @@
   }
   .kv { margin-top: 14px; border-top: 1.5px solid #E3DECB; }
   .kv .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EDE9DA; font-size: 15px; }
-  .kv .k { color: #33473B; font-weight: 700; }
-  .kv .v { color: #16281D; font-weight: 800; text-align: right; word-break: break-all; }
+  .kv .k { color: #CDE3D2; font-weight: 700; }
+  .kv .v { color: #FFFFFF; font-weight: 800; text-align: right; word-break: break-all; }
   .badge { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 13.5px; font-weight: 900; }
   .badge.active { background: #14632F; color: #FFFFFF; }
   .badge.band { background: #B3261E; color: #FFFFFF; }
@@ -137,7 +137,7 @@
   .stat .t { font-size: 13px; font-weight: 700; color: #33473B; }
   .drv { border-top: 1.5px solid #E3DECB; padding: 11px 0 9px; }
   .drv:first-of-type { border-top: none; }
-  .drv .dn { font-weight: 800; font-size: 15.5px; color: #16281D; }
+  .drv .dn { font-weight: 800; font-size: 15.5px; color: #FFFFFF; }
   .drv .dm { font-size: 13.5px; color: #33473B; font-weight: 600; }
   .drv .ds { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
   .st-ok { color: #14632F; } .st-bad { color: #B3261E; } .st-wait { color: #7A5B00; }
@@ -168,7 +168,7 @@
   .regprog { background: #E3DECB; border-radius: 8px; height: 10px; margin: 8px 0 4px; overflow: hidden; }
   .regprog > div { background: #0B5D2E; height: 100%; width: 0%; transition: width .25s; }
   .regstept { font-weight: 900; color: #0B3D24; font-size: 15.5px; margin-top: 10px; }
-  .chkrow { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 15px; font-weight: 700; color: #16281D; }
+  .chkrow { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 15px; font-weight: 700; color: #FFFFFF; }
   .chkrow input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 2px; }
   .radiorow { display: flex; gap: 8px; margin-top: 8px; }
   .radiorow label {
@@ -373,6 +373,16 @@
         <div class="ld">Teeno apps (Driver, Passenger, Master) ka download page — jise chaahe ye link bhej dein, woh khud apni app download kar lega.</div>
         <div class="lu" id="dlPageUrl">https://bozsafar.github.io/download.html</div>
         <div class="btns"><button class="btn-gold btn-small" data-copy="dlPageUrl">Copy Karein</button></div>
+      </div>
+      <div class="linkbox">
+        <div class="lt">4) Driver App Download Link</div>
+        <div class="lu" id="driverAppUrl">https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Driver.apk</div>
+        <div class="btns"><button class="btn-gold btn-small" data-copy="driverAppUrl">Copy Karein</button></div>
+      </div>
+      <div class="linkbox">
+        <div class="lt">5) Passenger App Download Link</div>
+        <div class="lu" id="passengerAppUrl">https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Passenger.apk</div>
+        <div class="btns"><button class="btn-gold btn-small" data-copy="passengerAppUrl">Copy Karein</button></div>
       </div>
       <div id="okCopy" class="okmsg">Link copy ho gaya ✓</div>
     </div>
