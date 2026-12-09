@@ -290,6 +290,23 @@
   <div id="scr-profile" class="hidden">
     <div id="bandBar" class="bandbar">Aap ki ID BAND hai — Master se rabta karein.</div>
 
+    <div class="card" id="menuCard">
+      <h3>Partner Page</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn-gold" onclick="showSection('addAgentCard')">👤 Agent Banayein</button>
+        <button class="btn-gold" onclick="showSection('addDriverCard')">🚗 Naya Driver</button>
+        <button class="btn-gold" onclick="showSection('driversCard')">👥 Mere Drivers</button>
+        <button class="btn-gold" onclick="showSection('linksCard')">🔗 Mere Link</button>
+        <button class="btn-gold" onclick="showSection('rehnumaiCard')">ℹ️ Rehnumai</button>
+        <button class="btn-gold" onclick="showSection('pwCard')">🔒 Password</button>
+      </div>
+    </div>
+    <script>
+    function showSection(id){
+      ['addAgentCard','addDriverCard','driversCard','linksCard','rehnumaiCard','pwCard','baqiCard'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?'block':'none');});
+      var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth'});
+    }
+    </script>
     <div class="card hidden" id="elaanCard">
       <h3>📣 Elaan</h3>
       <div id="elaanList"></div>
@@ -351,7 +368,7 @@
       window.open('https://wa.me/923329467211?text='+encodeURIComponent(text),'_blank');
     }
     </script>
-<div class="card">
+<div class="card" id="linksCard">
       <h3>Mere Link</h3>
       <div class="linkbox">
         <div class="lt">1) Mera Page</div>
