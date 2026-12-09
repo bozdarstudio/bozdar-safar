@@ -299,11 +299,12 @@
         <button class="btn-gold" onclick="showSection('linksCard')">🔗 Mere Link</button>
         <button class="btn-gold" onclick="showSection('rehnumaiCard')">ℹ️ Rehnumai</button>
         <button class="btn-gold" onclick="showSection('pwCard')">🔒 Password</button>
+        <button class="btn-gold" onclick="showSection('branchCard')">🏢 Meri Branch</button>
       </div>
     </div>
     <script>
     function showSection(id){
-      ['addAgentCard','addDriverCard','driversCard','linksCard','rehnumaiCard','pwCard','baqiCard'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?'block':'none');});
+      ['addAgentCard','addDriverCard','driversCard','linksCard','rehnumaiCard','pwCard','baqiCard','branchCard'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?'block':'none');});
       var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth'});
     }
     </script>
@@ -615,6 +616,33 @@
       <div id="drvList"><p class="note">Load ho raha hai…</p></div>
     </div>
 
+    <div class="card" id="branchCard">
+      <h3>🏢 Meri Branch / Office</h3>
+      <p class="note">Apni branch ka naam aur pura address likh kar Master ko bhejein. Master tasdeeq karke branch aap ke Partner page par laga dega. Har branch ka apna naam, sheher, pura address, mobile aur Gmail hoga — code wohi Partner code rahega.</p>
+      <label for="brName">Branch Ka Naam</label>
+      <input id="brName" type="text" placeholder="Masalan: Dilshad Ahmed Branch">
+      <label for="brCity">Sheher</label>
+      <input id="brCity" type="text" placeholder="Karachi">
+      <label for="brAddress">Pura Address</label>
+      <input id="brAddress" type="text" placeholder="Dukan / office ka pura address">
+      <label for="brMobile">Branch Mobile Number</label>
+      <input id="brMobile" type="tel" placeholder="03XX XXXXXXX">
+      <label for="brEmail">Branch Gmail</label>
+      <input id="brEmail" type="email" placeholder="branch@gmail.com">
+      <button class="btn-gold" onclick="sendBranchRequest()">Branch Master Ko Bhejein</button>
+    </div>
+    <script>
+    function sendBranchRequest(){
+      var n=document.getElementById('brName').value.trim();
+      var c=document.getElementById('brCity').value.trim();
+      var a=document.getElementById('brAddress').value.trim();
+      var m=document.getElementById('brMobile').value.trim();
+      var e=document.getElementById('brEmail').value.trim();
+      if(!n||!c||!a||!m){alert('Branch naam, sheher, pura address aur mobile lazmi likhein.');return;}
+      var text='Assalam o Alaikum, main Partner Dilshad Ahmed. Meri branch ki detail: Naam: '+n+', Sheher: '+c+', Address: '+a+', Mobile: '+m+', Gmail: '+e;
+      window.open('https://wa.me/923329467211?text='+encodeURIComponent(text),'_blank');
+    }
+    </script>
     <div class="card" id="rehnumaiCard">
       <h3>Rehnumai — Driver Kaise Shamil Karein</h3>
       <ul class="rehnumai">
