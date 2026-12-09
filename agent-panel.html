@@ -329,7 +329,28 @@
       </div>
     </div>
 
-    <div class="card">
+        <div class="card" id="addAgentCard">
+      <h3>Agent Banayein</h3>
+      <p class="note">Naya Agent banana ho to us ki maloomat likh kar Master ko bhejein. Master tasdeeq karke Agent ka code dega, phir woh Agent apne drivers add kar sakega. Agent ko kul kiraye ka 2% hissa milega.</p>
+      <label for="agName">Agent Ka Naam</label>
+      <input id="agName" type="text" placeholder="Poora naam">
+      <label for="agMobile">Agent Ka Mobile Number</label>
+      <input id="agMobile" type="tel" placeholder="03XX XXXXXXX">
+      <label for="agEmail">Agent Ka Gmail</label>
+      <input id="agEmail" type="email" placeholder="agent@gmail.com">
+      <button class="btn-gold" onclick="sendAgentRequest()">Agent Banane Ke Liye Master Ko Bhejein</button>
+    </div>
+    <script>
+    function sendAgentRequest(){
+      var n=document.getElementById('agName').value.trim();
+      var m=document.getElementById('agMobile').value.trim();
+      var e=document.getElementById('agEmail').value.trim();
+      if(!n||!m||!e){alert('Naam, mobile number aur Gmail teeno likhein.');return;}
+      var text='Assalam o Alaikum, main Partner Dilshad Ahmed. Naya Agent banana hai. Naam: '+n+', Mobile: '+m+', Gmail: '+e;
+      window.open('https://wa.me/923329467211?text='+encodeURIComponent(text),'_blank');
+    }
+    </script>
+<div class="card">
       <h3>Mere Link</h3>
       <div class="linkbox">
         <div class="lt">1) Mera Page</div>
