@@ -205,26 +205,23 @@
     <div class="card">
       <h3>Gmail Se Login</h3>
       <p class="note">Apna Gmail likhein — 6 numberon wala code foran usi Gmail par jayega. Code tasdeeq hone ke baad aap ki ID khul jayegi.</p>
+      <div id="gmailFirstFields">
       <label for="inGmailFirst">Gmail</label>
       <input id="inGmailFirst" type="email" placeholder="apna@gmail.com" autocomplete="email">
+      <label for="inMobile">Mobile Number</label>
+      <input id="inMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="tel">
       <button id="btnGmailSend" class="btn-main">Gmail Par Code Bhejein</button>
+      </div>
       <div id="gmailOtpArea" class="hidden">
         <label for="inGmailCode">6 Numberon Wala Code</label>
         <input id="inGmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="______" autocomplete="one-time-code">
         <button id="btnGmailVerify" class="btn-gold">Code Tasdeeq Karein — Login Karein</button>
       </div>
       <p class="note">OTP Gmail par aayega. Password bhool jayein to Gmail code se Restore Password bhi kar sakte hain.</p><div id="errGmail" class="err"></div>
-      <div id="okGmail" class="okmsg"></div>
+      <div id="okGmail" class="okmsg"></div><div id="errLogin" class="err"></div>
     </div>
-    <div class="card">
-      <h2 id="loginTitle">Login</h2>
-      <p class="note" id="loginNote">Apna wohi mobile number likhein jo Master ke record mein darj hai — aap ki agent ID khul jayegi.</p>
-      <label for="inMobile">Mobile Number</label>
-      <input id="inMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="tel">
-      <div id="errLogin" class="err"></div>
-      <button id="btnFind" class="btn-main">Meri ID Dhundein</button>
-    </div>
-    <div class="card">
+    <div class="center"><button id="btnShowPassword" class="small-link" type="button">Password / Restore Password</button></div>
+    <div class="card hidden" id="passwordCard">
       <h3>Password se login</h3>
       <p class="note">Agar aap pehle Gmail code se login karke apna password laga chuke hain, to seedha password se dakhil hon. Password bhool jayein to neeche Restore Password wala rasta hai — Gmail code se khud hi naya password laga lein, kisi ki madad ki zaroorat nahi.</p>
       <label for="inPwEmail">Gmail</label>
@@ -1081,7 +1078,7 @@ async function fetchAgentDrivers(code) {
 /* ================= UI flow ================= */
 
 // --- Screen 1: mobile se pehchan
-$('btnFind').addEventListener('click', async () => {
+$('btnFind')?.addEventListener('click', async () => {
   hideErr('errLogin');
   const mobile = $('inMobile').value;
   if (normMobile(mobile).length < 10) {
@@ -1410,6 +1407,9 @@ $('btnRestoreSet').addEventListener('click', async () => {
 // record ho ya na ho, OTP lazmi jayega — bhejne se pehle KOI record
 // lookup nahi hota. Record matching sirf code verify hone ke BAAD
 // hoti hai (findAgentByEmail + afterVerified wala link_agent rasta).
+$('btnShowPassword').addEventListener('click', () => {
+  $('passwordCard').classList.toggle('hidden');
+});
 $('btnGmailSend').addEventListener('click', async () => {
   hideErr('errGmail'); hideOk('okGmail');
   const email = $('inGmailFirst').value.trim().toLowerCase();
@@ -1431,8 +1431,9 @@ $('btnGmailSend').addEventListener('click', async () => {
   }
   otpSent = true; otpAttempts = 0; otpBlocked = false;
   $('gmailOtpArea').classList.remove('hidden');
-  $('inGmailFirst').classList.add('hidden');
-  btn.classList.add('hidden');
+  $('gmailFirstFields').classList.add('hidden');
+  $('btnShowPassword').classList.add('hidden');
+  $('passwordCard').classList.add('hidden');
   showOk('okGmail', 'Code aap ke Gmail par bhej diya gaya hai — Gmail khol kar 6 numberon wala code yahan likhein. Agar Gmail par code na aye to malik se code le kar wohi yahan likh dein — wohi chalega.');
   startCooldown(btn);
 });
