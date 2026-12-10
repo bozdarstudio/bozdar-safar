@@ -43,7 +43,7 @@
     border: 1.8px solid #7A7260;
     border-radius: 10px;
     background: #FFFFFF;
-    color: #FFFFFF;
+    color: #10241A;
   }
   input:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
   select {
@@ -53,7 +53,7 @@
     border: 1.8px solid #7A7260;
     border-radius: 10px;
     background: #FFFFFF;
-    color: #FFFFFF;
+    color: #10241A;
   }
   select:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
   button {
@@ -114,8 +114,8 @@
   }
   .kv { margin-top: 14px; border-top: 1.5px solid #E3DECB; }
   .kv .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EDE9DA; font-size: 15px; }
-  .kv .k { color: #CDE3D2; font-weight: 700; }
-  .kv .v { color: #FFFFFF; font-weight: 800; text-align: right; word-break: break-all; }
+  .kv .k { color: #33473B; font-weight: 700; }
+  .kv .v { color: #10241A; font-weight: 800; text-align: right; word-break: break-all; }
   .badge { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 13.5px; font-weight: 900; }
   .badge.active { background: #14632F; color: #FFFFFF; }
   .badge.band { background: #B3261E; color: #FFFFFF; }
@@ -137,7 +137,7 @@
   .stat .t { font-size: 13px; font-weight: 700; color: #33473B; }
   .drv { border-top: 1.5px solid #E3DECB; padding: 11px 0 9px; }
   .drv:first-of-type { border-top: none; }
-  .drv .dn { font-weight: 800; font-size: 15.5px; color: #FFFFFF; }
+  .drv .dn { font-weight: 800; font-size: 15.5px; color: #10241A; }
   .drv .dm { font-size: 13.5px; color: #33473B; font-weight: 600; }
   .drv .ds { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
   .st-ok { color: #14632F; } .st-bad { color: #B3261E; } .st-wait { color: #7A5B00; }
@@ -168,7 +168,7 @@
   .regprog { background: #E3DECB; border-radius: 8px; height: 10px; margin: 8px 0 4px; overflow: hidden; }
   .regprog > div { background: #0B5D2E; height: 100%; width: 0%; transition: width .25s; }
   .regstept { font-weight: 900; color: #0B3D24; font-size: 15.5px; margin-top: 10px; }
-  .chkrow { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 15px; font-weight: 700; color: #FFFFFF; }
+  .chkrow { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 15px; font-weight: 700; color: #10241A; }
   .chkrow input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 2px; }
   .radiorow { display: flex; gap: 8px; margin-top: 8px; }
   .radiorow label {
@@ -188,8 +188,8 @@
 </head>
 <body>
 <header>
-  <div class="logo"><span class="boz">Boz</span> <span class="safar">Safar</span></div>
-  <div class="tag" id="tagLine">Apni ID, Apna Record</div>
+  <div class="logo"><span class="boz">BOZ</span> <span class="safar">Safar</span></div>
+  <div class="tag" id="tagLine">Bharose ki Sawari · Partner Panel</div>
   
 </header>
 <main>
@@ -203,7 +203,7 @@
   <div id="scr-login" class="hidden">
     <div id="linkHint" class="hintbar"></div>
     <div class="card">
-      <h3>Gmail Se Login</h3>
+      <h3>Partner Login</h3><p class="note" style="font-weight:800;">Welcome Back!</p>
       <p class="note">Apna Gmail likhein — 6 numberon wala code foran usi Gmail par jayega. Code tasdeeq hone ke baad aap ki ID khul jayegi.</p>
       <div id="gmailFirstFields">
       <label for="inGmailFirst">Gmail</label>
@@ -286,10 +286,10 @@
   <!-- SCREEN 3: Profile / ID -->
   <div id="scr-profile" class="hidden">
     <div style="position:fixed;left:0;right:0;bottom:0;background:#0B3D24;display:flex;justify-content:space-around;padding:10px 4px;z-index:99;">
-      <button class="btn-gold btn-small" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button>
+      <button class="btn-gold btn-small" onclick="showSection('menuCard')">🏠 Home</button>
       <button class="btn-gold btn-small" onclick="showSection('driversCard')">👥 Mere Drivers</button>
-      <button class="btn-gold btn-small" onclick="showSection('linksCard')">🔗 Link</button>
-      <button class="btn-gold btn-small" onclick="showSection('rehnumaiCard')">ℹ️ Rehnumai</button>
+      <button class="btn-gold btn-small" onclick="showSection('walletCard')">👛 Wallet</button>
+      <button class="btn-gold btn-small" onclick="showSection('pwCard')">👤 Profile</button>
     </div>
 
     <div id="bandBar" class="bandbar">Aap ki ID BAND hai — Master se rabta karein.</div>
@@ -302,23 +302,22 @@
     <div style="text-align:right;"><button class="btn-gold btn-small" onclick="showSection('pwCard')">⋮ Setting</button></div>
 
     <div class="card" id="menuCard">
-      <h3>Partner Page</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <button class="btn-gold" onclick="showSection('addAgentCard')">👤 Agent Banayein</button>
-        <button class="btn-gold" onclick="showSection('addDriverCard')">🚗 Naya Driver</button>
-        <button class="btn-gold" onclick="showSection('driversCard')">👥 Mere Drivers</button>
-        <button class="btn-gold" onclick="showSection('linksCard')">🔗 Mere Link</button>
-        <button class="btn-gold" onclick="showSection('rehnumaiCard')">ℹ️ Rehnumai</button>
-        <button class="btn-gold" onclick="showSection('pwCard')">🔒 Password</button>
-        <button class="btn-gold" onclick="showSection('branchCard')">🏢 Meri Branch</button>
-        <button class="btn-gold" onclick="showSection('linksCard')">🔗 Referral Link</button>
-        <button class="btn-gold" onclick="showSection('driversCard')">👀 Driver Par Nazar</button>
+      <h3>Partner Menu</h3>
+      <div style="display:grid;grid-template-columns:1fr;gap:10px;">
+        <button class="btn-gold" onclick="showSection('addAgentCard')">👤 Agent Banayein ›</button>
+        <button class="btn-gold" onclick="showSection('addDriverCard')">🚗 Naya Driver Register Karein ›</button>
+        <button class="btn-gold" onclick="showSection('driversCard')">📊 Mere Drivers aur Hisaab ›</button>
+        <button class="btn-gold" onclick="showSection('rehnumaiCard')">🎧 Rehnumai ›</button>
+        <button class="btn-gold" onclick="showSection('walletCard')">👛 Wallet ›</button>
+        <button class="btn-gold" onclick="showSection('supportCard')">💬 Madad &amp; Support ›</button>
+        <button class="btn-gold" onclick="showSection('linksCard')">🔗 Mere Link ›</button>
+        <button class="btn-gold" onclick="showSection('branchCard')">🏢 Meri Branch ›</button>
       </div>
     </div>
     <script>
     function showSection(id){
-      ['addAgentCard','addDriverCard','driversCard','linksCard','rehnumaiCard','pwCard','baqiCard','branchCard'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?'block':'none');});
-      var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth'});
+      ['menuCard','addAgentCard','addDriverCard','driversCard','linksCard','rehnumaiCard','pwCard','baqiCard','branchCard','walletCard','supportCard'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?'block':'none');});
+      var w=document.getElementById('walletAmt');var f=document.getElementById('stFeeAmt');if(w&&f)w.textContent=f.textContent;var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth'});
     }
     </script>
     <div class="card hidden" id="elaanCard">
@@ -494,8 +493,6 @@
           <option value="Rickshaw">Rickshaw</option>
           <option value="Bike">Bike</option>
           <option value="Car">Car</option>
-          <option value="Taxi">Taxi</option>
-          <option value="Van">Van</option>
         </select>
         <label for="rgBrand">Brand / Company</label>
         <input id="rgBrand" type="text" placeholder="Masalan: Sazgar, Honda, Suzuki" autocomplete="off">
@@ -598,7 +595,7 @@
     </div>
 
     <div class="card" id="driversCard">
-      <h3>Mera Record</h3>
+      <h3>Mere Drivers aur Hisaab</h3>
       <div class="stats">
         <div class="stat"><div class="n" id="stDrivers">0</div><div class="t">Kul Drivers</div></div>
         <div class="stat"><div class="n" id="stRides">0</div><div class="t">Kul Mukammal Rides</div></div>
@@ -657,7 +654,7 @@
     }
     </script>
     <div class="card" id="rehnumaiCard">
-      <h3>Rehnumai — Driver Kaise Shamil Karein</h3>
+      <h3>Rehnumai</h3>
       <ul class="rehnumai">
         <li><b>Driver shamil karna:</b> upar <b>Mere Link</b> mein se <b>Drivers Ko Bhejne Wala Link</b> driver ko WhatsApp par bhejein. Driver app download karke register karega to aap ka code khud bhara milega — aur driver aap ke record mein khud aa jayega.</li>
         <li><b>Kagazon ki shartein:</b> driver ki ID tab active hoti hai jab us ke <b>CNIC</b> aur <b>Gaari</b> (registration) ki tasdeeq mukammal ho. Jo kagaz baqi hon, woh upar <b>Baqi Kaam</b> mein har driver ke naam ke saath nazar ate hain.</li>
@@ -665,6 +662,21 @@
         <li><b>Madad:</b> koi masla ho to malik se seedha WhatsApp par rabta karein.</li>
       </ul>
       <div class="contact"><a class="cbtn wa" href="https://wa.me/923329467211" target="_blank" rel="noopener">💬 Malik Se WhatsApp Par Rabta Karein</a></div>
+    </div>
+
+    <div class="card" id="walletCard">
+      <h3>Wallet</h3>
+      <p class="note">Aap ka Balance — Partner Hissa (3%)</p>
+      <div class="stats"><div class="stat"><div class="n" id="walletAmt">Rs 0</div><div class="t">Kul Hissa (3%)</div></div></div>
+      <p class="note">Ye hisaab asal rides par banta hai. Adaigi ka record Master ke paas hota hai, is page se paisa add nahi hota.</p>
+    </div>
+    <div class="card" id="supportCard">
+      <h3>Madad &amp; Support</h3>
+      <p class="note">Hamesha aap ke saath</p>
+      <div class="contact"><a class="cbtn wa" href="https://wa.me/923329467211" target="_blank" rel="noopener">💬 Live Chat — WhatsApp</a></div>
+      <div class="contact"><a class="cbtn" href="tel:+923329467211">📞 Call Support — 0332 9467211</a></div>
+      <div class="contact"><a class="cbtn" href="mailto:bozdarsafarcompany@gmail.com">✉️ Email Support</a></div>
+      <p class="note center" style="margin-top:10px;font-weight:800;">BOZ SAFAR · Bharose ki Sawari</p>
     </div>
 
     <button id="btnLogout" class="btn-line">Logout — Is Browser Se Niklein</button>
