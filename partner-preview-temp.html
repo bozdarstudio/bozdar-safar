@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Partner Preview</title><script>
+var s=new URLSearchParams(location.search).get('s')||'menuCard';
+fetch('agent-panel.html?v='+Date.now()).then(function(r){return r.text();}).then(function(h){
+var inj='<scr'+'ipt>setInterval(function(){var l=document.getElementById("scr-login");if(l)l.style.display="none";var p=document.getElementById("scr-profile");if(p)p.classList.remove("hidden");if(window.showSection)showSection("'+s+'");},400);</scr'+'ipt>';
+document.open();document.write(h.replace('</body>',inj+'</body>'));document.close();
+});
+</script>
