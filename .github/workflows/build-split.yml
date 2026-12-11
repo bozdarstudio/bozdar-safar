@@ -42,7 +42,7 @@ jobs:
           ls -la
           ls -la lib/
           stat lib/main.dart || true
-      - name: Build release APK + AAB
+      - name: Build release APK + AAB (universal, plain release, no target-platform)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.SAFAR_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.SAFAR_KEY_ALIAS }}
@@ -50,15 +50,23 @@ jobs:
         run: |
           flutter build apk --release
           flutter build appbundle --release
-      - name: Verify native libs STORED
+      - name: Verify universal APK (all ABIs) and native libs STORED
         run: |
           python3 - <<'PYEOF'
           import zipfile, sys
           apk = 'build/app/outputs/flutter-apk/app-release.apk'
           z = zipfile.ZipFile(apk)
+          names = z.namelist()
           sos = [i for i in z.infolist() if i.filename.startswith('lib/') and i.filename.endswith('.so')]
           bad = [i.filename for i in sos if i.compress_type != 0]
           print(f'native .so entries: {len(sos)}')
+          for abi in ('armeabi-v7a', 'arm64-v8a', 'x86_64'):
+              hits = [n for n in names if n.startswith(f'lib/{abi}/')]
+              print(f'ABI {abi}: {len(hits)} entries')
+              if not hits:
+                  print(f'MISSING ABI (not universal): {abi}')
+                  sys.exit(1)
+          print('Universal APK OK: armeabi-v7a + arm64-v8a + x86_64 all present')
           for name in bad:
               print('COMPRESSED (bad):', name)
           if bad:
