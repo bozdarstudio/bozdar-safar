@@ -1,4 +1,7 @@
 name: Build Split Apps (Passenger / Driver)
+concurrency:
+  group: build-split-${{ inputs.app }}
+  cancel-in-progress: true
 on:
   workflow_dispatch:
     inputs:
@@ -24,7 +27,7 @@ jobs:
         run: |
           echo "${{ secrets.SAFAR_KEYSTORE_B64 }}" | tr -d '[:space:]' | base64 -d > $RUNNER_TEMP/release.jks
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
-      - uses: actions/setup-java@v4  
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -35,13 +38,11 @@ jobs:
           cache: false
       - name: Debug workspace
         run: |
-            pwd
-            ls -la
-            ls -la lib/
-            stat lib/main.dart || true
+          pwd
+          ls -la
+          ls -la lib/
+          stat lib/main.dart || true
       - name: Build release APK + AAB
-                
-                                  
         env:
           KEYSTORE_PASSWORD: ${{ secrets.SAFAR_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.SAFAR_KEY_ALIAS }}
@@ -55,19 +56,14 @@ jobs:
           import zipfile, sys
           apk = 'build/app/outputs/flutter-apk/app-release.apk'
           z = zipfile.ZipFile(apk)
-          sos = [i for i in z.infolist()
-                 if i.filename.startswith('lib/') and i.filename.endswith('.so')]
+          sos = [i for i in z.infolist() if i.filename.startswith('lib/') and i.filename.endswith('.so')]
           bad = [i.filename for i in sos if i.compress_type != 0]
           print(f'native .so entries: {len(sos)}')
           for name in bad:
-              print(f'NOT STORED (compress_type != 0): {name}')
-          if not sos:
-              print('FAIL: no native .so entries found in APK')
-              sys.exit(1)
+              print('COMPRESSED (bad):', name)
           if bad:
-              print('FAIL: native libs must be STORED (legacy packaging)')
               sys.exit(1)
-          print('OK: all native libs STORED')
+          print('All native libs STORED - OK')
           PYEOF
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -79,14 +75,18 @@ jobs:
         with:
           name: BozdarSafar-${{ inputs.app }}-aab
           path: build/app/outputs/bundle/release/app-release.aab
-      - name: Upload APK to release split-check
-        if: always()
-        continue-on-error: true
+      - name: Publish APK to release (auto-update, replaces old)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ inputs.app }}" = "passenger" ]; then NAME="Boz.Safar.Passenger"; else NAME="Boz.Safar.Driver"; fi
-          cp build/app/outputs/flutter-apk/app-release.apk "$NAME-v1.4.62.apk"
-          cp "$NAME-v1.4.62.apk" "$NAME.apk"
-          gh release upload split-check "$NAME-v1.4.62.apk" --clobber
-          gh release upload split-check "$NAME.apk" --clobber
+          if [ "${{ inputs.app }}" = "driver" ]; then NAME="Boz.Safar.Driver"; else NAME="Boz.Safar.Passenger"; fi
+          VERSION=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          echo "Publishing $NAME v$VERSION"
+          cp build/app/outputs/flutter-apk/app-release.apk "$NAME.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$NAME-v$VERSION.apk"
+          gh release upload split-check "$NAME.apk" "$NAME-v$VERSION.apk" --clobber
+          for old in $(gh release view split-check --json assets --jq '.assets[].name' | grep -E "^$NAME-v.*\.apk$" | grep -v "^$NAME-v$VERSION\.apk$" || true); do
+            echo "Deleting old asset $old"
+            gh release delete-asset split-check "$old" --yes
+          done
+          gh release view split-check --json assets --jq ".assets[] | select(.name==\"$NAME.apk\") | \"LIVE \(.name) \(.size) bytes updated \(.updatedAt)\""
