@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boz Safar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+    background: #0B5D2E;
+    color: #FFFFFF;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  header {
+    background: #0B3D24;
+    padding: 18px 16px 14px;
+    text-align: center;
+    border-bottom: 4px solid #C9A227;
+  }
+  header .logo { font-size: 34px; font-weight: 900; letter-spacing: .5px; }
+  header .logo .boz { color: #FF4655; }
+  header .logo .safar { color: #FFFFFF; }
+  header .tag { color: #0B5D2E; font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+  main { max-width: 540px; margin: 0 auto; padding: 16px 14px 40px; }
+  .card {
+    background: #FFFFFF;
+    border: 2px solid #C9A227;
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(11,61,36,.08);
+  }
+  h2 { font-size: 19px; color: #0B5D2E; font-weight: 900; margin-bottom: 6px; }
+  h3 { font-size: 16.5px; color: #0B5D2E; font-weight: 800; margin-bottom: 6px; }
+  p.note { font-size: 14px; color: #33473B; }
+  label { display: block; font-weight: 700; font-size: 14.5px; color: #0B5D2E; margin: 12px 0 5px; }
+  input {
+    width: 100%;
+    padding: 13px 12px;
+    font-size: 16.5px;
+    border: 1.8px solid #7A7260;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #10241A;
+  }
+  input:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
+  select {
+    width: 100%;
+    padding: 13px 12px;
+    font-size: 16.5px;
+    border: 1.8px solid #7A7260;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #10241A;
+  }
+  select:focus { outline: 3px solid #9CC5A8; border-color: #0B5D2E; }
+  button {
+    width: 100%;
+    padding: 14px 12px;
+    font-size: 16.5px;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .btn-main { background: #0B5D2E; color: #FFFFFF; }
+  .btn-gold { background: #C9A227; color: #241C00; }
+  .btn-line { background: #FFFFFF; color: #0B5D2E; border: 2px solid #0B5D2E; }
+  .btn-small { width: auto; padding: 9px 16px; font-size: 14.5px; margin-top: 8px; }
+  .err {
+    display: none;
+    background: #FDECEA; color: #8F1D16;
+    border: 1.5px solid #B3261E; border-radius: 10px;
+    padding: 10px 12px; font-size: 14.5px; font-weight: 700; margin-top: 12px;
+  }
+  .okmsg {
+    display: none;
+    background: #E5F3E8; color: #0E4D24;
+    border: 1.5px solid #14632F; border-radius: 10px;
+    padding: 10px 12px; font-size: 14.5px; font-weight: 700; margin-top: 12px;
+  }
+  .hintbar {
+    display: none;
+    background: #FFF6DE; color: #4A3800;
+    border: 1.5px solid #C9A227; border-radius: 10px;
+    padding: 10px 12px; font-size: 14.5px; font-weight: 700; margin-bottom: 16px;
+    text-align: center;
+  }
+  .bandbar {
+    display: none;
+    background: #FDECEA; color: #8F1D16;
+    border: 2px solid #B3261E; border-radius: 12px;
+    padding: 13px 14px; font-size: 15.5px; font-weight: 800; margin-bottom: 16px;
+    text-align: center;
+  }
+  .avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #0B5D2E; color: #FFFFFF;
+    font-size: 28px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+  }
+  .idhead { display: flex; gap: 14px; align-items: center; }
+  .idname { font-size: 21px; font-weight: 900; color: #0B3D24; }
+  .codechip {
+    display: inline-block; margin-top: 6px;
+    background: #0B3D24; color: #0B5D2E;
+    font-size: 21px; font-weight: 900; letter-spacing: 1.5px;
+    padding: 5px 14px; border-radius: 8px; border: 2px solid #C9A227;
+  }
+  .kv { margin-top: 14px; border-top: 1.5px solid #E3DECB; }
+  .kv .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EDE9DA; font-size: 15px; }
+  .kv .k { color: #33473B; font-weight: 700; }
+  .kv .v { color: #10241A; font-weight: 800; text-align: right; word-break: break-all; }
+  .badge { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 13.5px; font-weight: 900; }
+  .badge.active { background: #14632F; color: #FFFFFF; }
+  .badge.band { background: #B3261E; color: #FFFFFF; }
+  .linkbox {
+    border: 1.8px solid #C9A227; background: #FFFBEB;
+    border-radius: 12px; padding: 13px 13px 11px; margin-top: 12px;
+  }
+  .linkbox .lt { font-weight: 900; color: #0B3D24; font-size: 16px; }
+  .linkbox .ld { font-size: 13.5px; color: #33473B; margin-top: 2px; }
+  .linkbox .lu {
+    font-size: 13.5px; color: #0B5D2E; font-weight: 700;
+    word-break: break-all; margin-top: 7px;
+  }
+  .linkbox .btns { display: flex; gap: 8px; }
+  .linkbox .btns button { flex: 1; }
+  .stats { display: flex; gap: 12px; margin-top: 6px; }
+  .stat { flex: 1; background: #EFF6F0; border: 1.5px solid #B9D4BF; border-radius: 10px; padding: 10px; text-align: center; }
+  .stat .n { font-size: 24px; font-weight: 900; color: #0B3D24; }
+  .stat .t { font-size: 13px; font-weight: 700; color: #33473B; }
+  .drv { border-top: 1.5px solid #E3DECB; padding: 11px 0 9px; }
+  .drv:first-of-type { border-top: none; }
+  .drv .dn { font-weight: 800; font-size: 15.5px; color: #10241A; }
+  .drv .dm { font-size: 13.5px; color: #33473B; font-weight: 600; }
+  .drv .ds { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+  .st-ok { color: #14632F; } .st-bad { color: #B3261E; } .st-wait { color: #7A5B00; }
+  .center { text-align: center; }
+  .small-link { background: none; border: none; color: #0B5D2E; font-size: 14.5px; font-weight: 800; text-decoration: underline; width: auto; padding: 6px; margin-top: 8px; cursor: pointer; }
+  .hidden { display: none !important; }
+  .chip { display: inline-block; padding: 1px 10px; border-radius: 20px; font-size: 12.5px; font-weight: 800; margin: 2px 4px 2px 0; border: 1.5px solid; }
+  .chip.ok { color: #14632F; border-color: #14632F; background: #E5F3E8; }
+  .chip.bad { color: #B3261E; border-color: #B3261E; background: #FDECEA; }
+  .chip.wait { color: #7A5B00; border-color: #C9A227; background: #FFF6DE; }
+  .onl { color: #14632F; font-weight: 900; }
+  .offl { color: #7A7260; font-weight: 800; }
+  .contact { display: flex; gap: 8px; margin-top: 8px; }
+  .cbtn { flex: 1; text-align: center; text-decoration: none; padding: 9px 10px; font-size: 14.5px; font-weight: 800; border-radius: 10px; border: 2px solid #0B5D2E; color: #0B5D2E; background: #FFFFFF; }
+  .cbtn.wa { background: #14632F; border-color: #14632F; color: #FFFFFF; }
+  .baqi-row { border-top: 1.5px solid #E3DECB; padding: 9px 0; font-size: 14.5px; }
+  .baqi-row:first-of-type { border-top: none; }
+  .elaan-row { border-top: 1.5px solid #E3DECB; padding: 9px 0; }
+  .elaan-row:first-of-type { border-top: none; }
+  .elaan-t { font-weight: 800; font-size: 15px; color: #0B3D24; }
+  .elaan-b { font-size: 14px; color: #33473B; margin-top: 1px; }
+  .elaan-d { font-size: 12.5px; color: #7A7260; font-weight: 700; margin-top: 2px; }
+  .rehnumai { font-size: 14.5px; color: #33473B; }
+  .rehnumai li { margin: 0 0 8px 18px; }
+  /* --- Naya Driver Register form (9 marhalay) --- */
+  input[type="file"] { padding: 10px 12px; font-size: 14.5px; }
+  input[type="date"] { padding: 12px; }
+  .regprog { background: #E3DECB; border-radius: 8px; height: 10px; margin: 8px 0 4px; overflow: hidden; }
+  .regprog > div { background: #0B5D2E; height: 100%; width: 0%; transition: width .25s; }
+  .regstept { font-weight: 900; color: #0B3D24; font-size: 15.5px; margin-top: 10px; }
+  .chkrow { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 15px; font-weight: 700; color: #10241A; }
+  .chkrow input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 2px; }
+  .radiorow { display: flex; gap: 8px; margin-top: 8px; }
+  .radiorow label {
+    flex: 1; display: flex; gap: 8px; align-items: center; justify-content: center;
+    border: 1.8px solid #7A7260; border-radius: 10px; padding: 11px 8px;
+    margin: 0; cursor: pointer; font-size: 15px;
+  }
+  .radiorow input { width: 19px; height: 19px; }
+  .stepnav { display: flex; gap: 8px; }
+  .stepnav button { flex: 1; }
+  .infobox {
+    background: #FFF6DE; border: 1.5px solid #C9A227; border-radius: 10px;
+    padding: 11px 12px; font-size: 14.5px; font-weight: 700; color: #4A3800; margin-top: 12px;
+  }
+  footer { text-align: center; color: #33473B; font-size: 13px; font-weight: 600; padding: 0 16px 26px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="boz">BOZ</span> <span class="safar">Safar</span></div>
+  <div class="tag" id="tagLine">Bharose ki Sawari · Partner Panel</div>
+  
+</header>
+<main>
+
+  <!-- Loading -->
+  <div id="scr-loading" class="card center">
+    <p style="font-weight:800; color:#0B3D24;">Rukayein, page khul raha hai…</p>
+  </div>
+
+  <!-- SCREEN 1: Login (mobile pehchan) -->
+  <div id="scr-login" class="hidden">
+    <div id="linkHint" class="hintbar"></div>
+    <div class="card">
+      <h3>Partner Login</h3><p class="note" style="font-weight:800;">Welcome Back!</p>
+      <p class="note">Apna Gmail likhein — 6 numberon wala code foran usi Gmail par jayega. Code tasdeeq hone ke baad aap ki ID khul jayegi.</p>
+      <div id="gmailFirstFields">
+      <label for="inGmailFirst">Gmail</label>
+      <input id="inGmailFirst" type="email" placeholder="apna@gmail.com" autocomplete="email">
+      <label for="inMobile">Mobile Number</label>
+      <input id="inMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="tel">
+      <button id="btnGmailSend" class="btn-main">Gmail Par Code Bhejein</button>
+      </div>
+      <div id="gmailOtpArea" class="hidden">
+        <label for="inGmailCode">6 Numberon Wala Code</label>
+        <input id="inGmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="______" autocomplete="one-time-code">
+        <button id="btnGmailVerify" class="btn-gold">Code Tasdeeq Karein — Login Karein</button>
+      </div>
+      <p class="note">OTP Gmail par aayega. Password bhool jayein to Gmail code se Restore Password bhi kar sakte hain.</p><div id="errGmail" class="err"></div>
+      <div id="okGmail" class="okmsg"></div><div id="errLogin" class="err"></div>
+    </div>
+    <div class="center"><button id="btnShowPassword" class="small-link" type="button">Password / Restore Password</button></div>
+    <div class="card hidden" id="passwordCard">
+      <h3>Password se login</h3>
+      <p class="note">Agar aap pehle Gmail code se login karke apna password laga chuke hain, to seedha password se dakhil hon. Password bhool jayein to neeche Restore Password wala rasta hai — Gmail code se khud hi naya password laga lein, kisi ki madad ki zaroorat nahi.</p>
+      <label for="inPwEmail">Gmail</label>
+      <input id="inPwEmail" type="email" placeholder="apna@gmail.com" autocomplete="email">
+      <label for="inPwPass">Password</label>
+      <input id="inPwPass" type="password" placeholder="Password" autocomplete="current-password">
+      <div id="errPwLogin" class="err"></div>
+      <button id="btnPwLogin" class="btn-gold">Password Se Login Karein</button>
+      <div class="center"><button id="btnForgotPw" class="small-link">Password bhool gaya? — Restore Password</button></div>
+      <div id="restoreArea" class="hidden">
+        <label for="inRestoreEmail">Apna Gmail</label>
+        <input id="inRestoreEmail" type="email" placeholder="apna@gmail.com" autocomplete="email">
+        <button id="btnRestoreSend" class="btn-main">Gmail Par Code Bhejein</button>
+        <div id="restoreOtpArea" class="hidden">
+          <label for="inRestoreCode">6 Numberon Wala Code</label>
+          <input id="inRestoreCode" type="text" inputmode="numeric" maxlength="6" placeholder="______" autocomplete="one-time-code">
+          <button id="btnRestoreVerify" class="btn-gold">Code Tasdeeq Karein</button>
+        </div>
+        <div id="restorePwArea" class="hidden">
+          <label for="inRestorePw">Naya Password (kam az kam 6 haroof)</label>
+          <input id="inRestorePw" type="password" autocomplete="new-password">
+          <label for="inRestorePw2">Password Dobara Likhein</label>
+          <input id="inRestorePw2" type="password" autocomplete="new-password">
+          <button id="btnRestoreSet" class="btn-main">Naya Password Lagayein</button>
+        </div>
+        <div id="errRestore" class="err"></div>
+        <div id="okRestore" class="okmsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Pehchan ki tasdeeq + Gmail code -->
+  <div id="scr-confirm" class="hidden">
+    <div class="card">
+      <h2>Ye aap ki ID hai?</h2>
+      <div class="idhead" style="margin-top:10px;">
+        <div class="avatar" id="cfAvatar">?</div>
+        <div>
+          <div class="idname" id="cfName">—</div>
+          <div><span class="codechip" id="cfCode">—</span></div>
+          <p class="note" id="cfCity" style="margin-top:6px;"></p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Gmail Code Se Tasdeeq</h3>
+      <p class="note">Aap ke Gmail par 6 numberon wala code jayega. Woh code likhein ge to aap ki ID khul jayegi — aur ye browser aap ko yaad rakhay ga, dobara ane par seedha apni ID par pahunchein ge.</p>
+      <label for="inEmail">Aap Ka Gmail</label>
+      <input id="inEmail" type="email" placeholder="apna@gmail.com" autocomplete="email">
+      <button id="btnSendCode" class="btn-main">Gmail Par Code Bhejein</button>
+      <div id="otpArea" class="hidden">
+        <label for="inCode">6 Numberon Wala Code</label>
+        <input id="inCode" type="text" inputmode="numeric" maxlength="6" placeholder="______" autocomplete="one-time-code">
+        <button id="btnVerify" class="btn-gold">Code Tasdeeq Karein — ID Kholein</button>
+      </div>
+      <div id="errOtp" class="err"></div>
+      <div id="okOtp" class="okmsg"></div>
+      <div class="center"><button id="btnBack" class="small-link">← Wapas — number badalna hai</button></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Profile / ID -->
+  <div id="scr-profile" class="hidden">
+    <div style="position:fixed;left:0;right:0;bottom:0;background:#0B3D24;display:flex;justify-content:space-around;padding:10px 4px;z-index:99;">
+      <button class="btn-gold btn-small" onclick="showSection('menuCard')">🏠 Home</button>
+      <button class="btn-gold btn-small" onclick="showSection('driversCard')">👥 Mere Drivers</button>
+      <button class="btn-gold btn-small" onclick="showSection('walletCard')">👛 Wallet</button>
+      <button class="btn-gold btn-small" onclick="showSection('pwCard')">👤 Profile</button>
+    </div>
+
+    <div id="bandBar" class="bandbar">Aap ki ID BAND hai — Master se rabta karein.</div>
+
+    <div class="card hidden" id="guideCard">
+      <h3>📖 Rehnumai — Har Marhale Par</h3>
+      <p class="note">1) Login karein. 2) Agent Banayein se agent ki detail Master ko bhejein. 3) Naya Driver Register Karein se driver ki detail bharein. 4) Mere Drivers mein apne driver dekhein. 5) Mere Link se Driver aur Passenger app ka link bhejein. 6) Branch banana ho to Meri Branch mein naam aur pura address bhejein. Aaj ki sawariyan aur aaj ki kamai main display par nazar aayegi. Driver par nazar bhi rakh sakenge. Har marhale par app aap ko batati rahegi ke kya karna hai. Agar driver ki koi cheez adhoori ho — CNIC, licence, naam ya number — app batayegi ke ye complete karein. Agar aap ki apni ID adhoori ho to app batayegi ke apna CNIC upload karein ya jo kami ho woh poori karein.</p>
+    </div>
+
+    <div id="settingBtn" style="text-align:right;"><button class="btn-gold btn-small" onclick="showSection('pwCard')">⋮ Setting</button></div>
+
+    <div class="card" id="menuCard">
+      <h3>Partner Menu</h3>
+      <div style="display:grid;grid-template-columns:1fr;gap:10px;">
+        <button class="btn-gold" onclick="showSection('addAgentCard')">👤 Agent Banayein ›</button>
+        <button class="btn-gold" onclick="showSection('addDriverCard')">🚗 Naya Driver Register Karein ›</button>
+        <button class="btn-gold" onclick="showSection('driversCard')">📊 Mere Drivers aur Hisaab ›</button>
+        <button class="btn-gold" onclick="showSection('rehnumaiCard')">🎧 Rehnumai ›</button>
+        <button class="btn-gold" onclick="showSection('walletCard')">👛 Wallet ›</button>
+        <button class="btn-gold" onclick="showSection('supportCard')">💬 Madad &amp; Support ›</button>
+        <button class="btn-gold" onclick="showSection('linksCard')">🔗 Mere Link ›</button>
+        <button class="btn-gold" onclick="showSection('branchCard')">🏢 Meri Branch ›</button>
+      </div>
+    </div>
+    <script>
+    function showSection(id){
+      ['menuCard','addAgentCard','addDriverCard','driversCard','linksCard','rehnumaiCard','pwCard','baqiCard','branchCard','walletCard','supportCard'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?'block':'none');});
+      var g=document.getElementById('guideCard');if(g)g.style.display=(id==='rehnumaiCard'?'block':'none');var ic=document.getElementById('idCard');if(ic)ic.style.display=(id==='menuCard'?'block':'none');var sb=document.getElementById('settingBtn');if(sb)sb.style.display=(id==='menuCard'?'block':'none');var w=document.getElementById('walletAmt');var f=document.getElementById('stFeeAmt');if(w&&f)w.textContent=f.textContent;var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth'});
+    }
+    </script>
+    <div class="card hidden" id="elaanCard">
+      <h3>📣 Elaan</h3>
+      <div id="elaanList"></div>
+    </div>
+
+    <div class="card" id="idCard">
+      <div class="idhead">
+        <div class="avatar" id="pfAvatar"><img src="data:image/jpeg;base64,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" alt="Dilshad Ahmed" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></div>
+        <div>
+          <div class="idname" id="pfName">Dilshad Ahmed</div>
+          <div><span class="codechip" id="pfCode">BS60921</span></div>
+        </div>
+      </div>
+      <div class="kv">
+        <div class="row"><span class="k">Haalat</span><span class="v" id="pfStatus">—</span></div>
+        <div class="row"><span class="k">Sheher</span><span class="v" id="pfCity">—</span></div>
+        <div class="row"><span class="k">Mobile</span><span class="v" id="pfMobile">—</span></div>
+        <div class="row"><span class="k">Gmail</span><span class="v" id="pfEmail">—</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="pwCard">
+      <h3 id="pwTitle">Apna Password Lagayein</h3>
+      <p class="note" id="pwText">Password lag jaye to agli dafa Gmail code ke baghair, sirf password se login ho jayega. Bhool jayein to Gmail code wala rasta hamesha khula hai.</p>
+      <div id="pwForm">
+        <label for="inNewPw">Naya Password (kam az kam 6 haroof)</label>
+        <input id="inNewPw" type="password" autocomplete="new-password">
+        <label for="inNewPw2">Password Dobara Likhein</label>
+        <input id="inNewPw2" type="password" autocomplete="new-password">
+        <div id="errPwSet" class="err"></div>
+        <div id="okPwSet" class="okmsg"></div>
+        <button id="btnSetPw" class="btn-main">Password Lagayein</button>
+        <div class="center"><button id="btnSkipPw" class="small-link">Abhi nahi</button></div>
+      </div>
+      <div id="pwDone" class="hidden">
+        <p class="note" style="font-weight:800; color:#14632F;">✓ Aap ka password laga hua hai.</p>
+        <button id="btnChangePw" class="btn-line btn-small">Password Badlein</button>
+      </div>
+    </div>
+
+        <div class="card" id="addAgentCard">
+      <h3>Agent Banayein</h3>
+      <p class="note">Naya Agent banana ho to us ki maloomat likh kar Master ko bhejein. Master tasdeeq karke Agent ka code dega, phir woh Agent apne drivers add kar sakega. Agent ko kul kiraye ka 2% hissa milega.</p>
+      <label for="agName">Agent Ka Naam</label>
+      <input id="agName" type="text" placeholder="Poora naam">
+      <label for="agMobile">Agent Ka Mobile Number</label>
+      <input id="agMobile" type="tel" placeholder="03XX XXXXXXX">
+      <label for="agEmail">Agent Ka Gmail</label>
+      <input id="agEmail" type="email" placeholder="agent@gmail.com">
+      <button class="btn-gold" onclick="sendAgentRequest()">Agent Banane Ke Liye Master Ko Bhejein</button>
+    </div>
+    <script>
+    function sendAgentRequest(){
+      var n=document.getElementById('agName').value.trim();
+      var m=document.getElementById('agMobile').value.trim();
+      var e=document.getElementById('agEmail').value.trim();
+      if(!n||!m||!e){alert('Naam, mobile number aur Gmail teeno likhein.');return;}
+      var text='Assalam o Alaikum, main Partner Dilshad Ahmed. Naya Agent banana hai. Naam: '+n+', Mobile: '+m+', Gmail: '+e;
+      window.open('https://wa.me/923329467211?text='+encodeURIComponent(text),'_blank');
+    }
+    </script>
+<div class="card" id="linksCard">
+      <h3>Mere Link</h3>
+      <div class="linkbox">
+        <div class="lt">1) Mera Page</div>
+        <div class="ld">Ye aap ka apna page hai — dobara login ke liye yehi link kholein. Isay mehfooz rakhein.</div>
+        <div class="lu" id="myPageUrl">—</div>
+        <div class="btns"><button class="btn-gold btn-small" data-copy="myPageUrl">Copy Karein</button></div>
+      </div>
+      <div class="linkbox">
+        <div class="lt">2) Drivers Ko Bhejne Wala Link</div>
+        <div class="ld">Jo driver aap shamil karna chahein, use YE link bhejein — app download hogi aur aap ka code khud bhara milega.</div>
+        <div class="lu" id="drvLinkUrl">—</div>
+        <div class="btns">
+          <button class="btn-gold btn-small" data-copy="drvLinkUrl">Copy Karein</button>
+          <button class="btn-main btn-small" id="btnWaShare">WhatsApp Par Bhejein</button>
+        </div>
+      </div>
+      <div class="linkbox">
+        <div class="lt">3) App Download Wala Page</div>
+        <div class="ld">Teeno apps (Driver, Passenger, Master) ka download page — jise chaahe ye link bhej dein, woh khud apni app download kar lega.</div>
+        <div class="lu" id="dlPageUrl">https://bozsafar.github.io/download.html</div>
+        <div class="btns"><button class="btn-gold btn-small" data-copy="dlPageUrl">Copy Karein</button></div>
+      </div>
+      <div class="linkbox">
+        <div class="lt">4) Driver App Download Link</div>
+        <div class="lu" id="driverAppUrl">https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Driver.apk</div>
+        <div class="btns"><button class="btn-gold btn-small" data-copy="driverAppUrl">Copy Karein</button></div>
+      </div>
+      <div class="linkbox">
+        <div class="lt">5) Passenger App Download Link</div>
+        <div class="lu" id="passengerAppUrl">https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Passenger.apk</div>
+        <div class="btns"><button class="btn-gold btn-small" data-copy="passengerAppUrl">Copy Karein</button></div>
+      </div>
+      <div id="okCopy" class="okmsg">Link copy ho gaya ✓</div>
+    </div>
+
+    <div class="card" id="addDriverCard">
+      <h3>Naya Driver Register Karein</h3>
+      <p class="note">Ye wohi form hai jo Driver app mein registration par bharna parta hai — saare <b>9 marhalay</b>. Form mukammal karein to driver ka record <b>aap ke code se</b> ban jayega aur neeche <b>Mere Drivers</b> mein nazar ayega. Record pehle <b>pending</b> haalat mein banta hai: driver apni Driver app mein login karke <b>live selfie</b> mukammal karega, phir Master tasdeeq karke ID active karega.</p>
+      <div class="regstept" id="rgStepTitle">Marhala 1 / 9 — Mobile Number</div>
+      <div class="regprog"><div id="rgProgFill"></div></div>
+
+      <!-- Marhala 1: Mobile -->
+      <div class="regstep" id="rgStep1">
+        <label for="rgMobile">Driver Ka Mobile Number</label>
+        <input id="rgMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="off">
+        <p class="note" style="margin-top:8px;">Wohi number likhein jo driver khud istemal karta hai — us ki ID isi number se bandhegi.</p>
+      </div>
+
+      <!-- Marhala 2: Gmail (OTP yahan nahi — driver app mein claim karega) -->
+      <div class="regstep hidden" id="rgStep2">
+        <label for="rgEmail">Driver Ka Apna Gmail</label>
+        <input id="rgEmail" type="email" placeholder="driver@gmail.com" autocomplete="off">
+        <div class="infobox">Is Gmail par yahan koi code NAHI jayega. Driver pehli dafa Driver app mein isi Gmail ke code se login karke apna ye record khud claim karega — is liye Gmail bilkul durust likhein.</div>
+      </div>
+
+      <!-- Marhala 3: Zaati Maloomat -->
+      <div class="regstep hidden" id="rgStep3">
+        <label for="rgName">Poora Naam (CNIC wala)</label>
+        <input id="rgName" type="text" placeholder="Poora naam" autocomplete="off">
+        <label for="rgFather">Walid Ka Naam</label>
+        <input id="rgFather" type="text" placeholder="Walid ka poora naam" autocomplete="off">
+        <label for="rgCnic">CNIC Number</label>
+        <input id="rgCnic" type="text" inputmode="numeric" placeholder="XXXXX-XXXXXXX-X" autocomplete="off">
+        <label for="rgDob">Date of Birth (Paidaish ki tareekh)</label>
+        <input id="rgDob" type="date">
+        <label for="rgZone">Sheher (Zone)</label>
+        <select id="rgZone"></select>
+        <label for="rgAddress">Mukammal Pata</label>
+        <input id="rgAddress" type="text" placeholder="Ghar / mohalla / ilaqa / sheher" autocomplete="off">
+        <label for="rgEmName">Emergency Contact — Naam (ikhtiyari)</label>
+        <input id="rgEmName" type="text" placeholder="Qareebi bande ka naam" autocomplete="off">
+        <label for="rgEmMobile">Emergency Contact — Mobile (ikhtiyari)</label>
+        <input id="rgEmMobile" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" autocomplete="off">
+      </div>
+
+      <!-- Marhala 4: Kaghazat -->
+      <div class="regstep hidden" id="rgStep4">
+        <label for="rgCnicFront">CNIC — Samne Wali Tasveer (lazmi)</label>
+        <input id="rgCnicFront" type="file" accept="image/*">
+        <label for="rgCnicBack">CNIC — Peeche Wali Tasveer (lazmi)</label>
+        <input id="rgCnicBack" type="file" accept="image/*">
+        <label>Driving Licence hai?</label>
+        <div class="radiorow">
+          <label><input type="radio" name="rgLic" id="rgLicHas" value="has"> Licence hai</label>
+          <label><input type="radio" name="rgLic" id="rgLicNone" value="none" checked> Licence nahi hai</label>
+        </div>
+        <div id="rgLicArea" class="hidden">
+          <label for="rgLicNumber">Licence Number</label>
+          <input id="rgLicNumber" type="text" placeholder="Licence number" autocomplete="off">
+          <label for="rgLicIssue">Licence Issue Date</label>
+          <input id="rgLicIssue" type="date">
+          <label for="rgLicExpiry">Licence Expiry Date</label>
+          <input id="rgLicExpiry" type="date">
+          <label for="rgLicFront">Licence — Samne Wali Tasveer</label>
+          <input id="rgLicFront" type="file" accept="image/*">
+          <label for="rgLicBack">Licence — Peeche Wali Tasveer</label>
+          <input id="rgLicBack" type="file" accept="image/*">
+          <label for="rgLicSelfie">Driver Ki Licence Pakre Hue Tasveer</label>
+          <input id="rgLicSelfie" type="file" accept="image/*">
+        </div>
+        <div class="infobox">📸 <b>Live Selfie:</b> driver ki live selfie (liveness check ke saath) is web page par NAHI ho sakti. Woh driver apni Driver app mein login karke khud mukammal karega — us ke baghair ID active nahi hogi. Yahan sirf aam kagazat ki tasaveer lagti hain.</div>
+      </div>
+
+      <!-- Marhala 5: Gaari -->
+      <div class="regstep hidden" id="rgStep5">
+        <label for="rgVehicle">Gaari Ki Qisam</label>
+        <select id="rgVehicle">
+          <option value="">— Qisam chunein —</option>
+          <option value="Rickshaw">Rickshaw</option>
+          <option value="Bike">Bike</option>
+          <option value="Car">Car</option>
+        </select>
+        <label for="rgBrand">Brand / Company</label>
+        <input id="rgBrand" type="text" placeholder="Masalan: Sazgar, Honda, Suzuki" autocomplete="off">
+        <label for="rgModel">Model</label>
+        <input id="rgModel" type="text" placeholder="Masalan: City, CD 70, Mehran" autocomplete="off">
+        <label for="rgYear">Saal (Year)</label>
+        <input id="rgYear" type="number" inputmode="numeric" placeholder="Masalan: 2021" autocomplete="off">
+        <label for="rgColor">Rang</label>
+        <select id="rgColor">
+          <option value="">— Rang chunein —</option>
+          <option value="Safed">Safed</option>
+          <option value="Kaala">Kaala</option>
+          <option value="Golden">Golden</option>
+          <option value="Silver">Silver</option>
+          <option value="Sabz">Sabz</option>
+          <option value="Laal">Laal</option>
+          <option value="Neela">Neela</option>
+          <option value="Peela">Peela</option>
+          <option value="Brown">Brown</option>
+          <option value="Cream">Cream</option>
+          <option value="Narangi">Narangi</option>
+          <option value="Grey">Grey</option>
+          <option value="Gehra Neela">Gehra Neela</option>
+          <option value="Halka Neela">Halka Neela</option>
+          <option value="Gehra Sabz">Gehra Sabz</option>
+          <option value="Maroon">Maroon</option>
+          <option value="Gulabi">Gulabi</option>
+          <option value="Jamni">Jamni</option>
+          <option value="Beige">Beige</option>
+          <option value="Doosra">Doosra</option>
+        </select>
+        <label for="rgPlate">Number Plate</label>
+        <input id="rgPlate" type="text" placeholder="Masalan: ABC-123" autocomplete="off">
+        <label for="rgSeating">Seating Capacity (kitni sawariyan)</label>
+        <select id="rgSeating"></select>
+        <label for="rgOwnership">Gaari Kis Ki Hai?</label>
+        <select id="rgOwnership">
+          <option value="">— Chunein —</option>
+          <option value="Self">Meri apni hai</option>
+          <option value="Family">Ghar ki hai</option>
+          <option value="Rented">Kiraye ki hai</option>
+          <option value="Company">Company ki hai</option>
+        </select>
+        <div id="rgVehOwnerWrap" class="hidden">
+          <label for="rgVehOwner">Gaari Ke Maalik Ka Naam</label>
+          <input id="rgVehOwner" type="text" placeholder="Asal maalik ka poora naam" autocomplete="off">
+        </div>
+        <!-- 2026-12-05 AMENDMENT (Boz ka hukm): Khasoosiyat (AC hai /
+             Saman ki jagah) wala hissa is form se MUKAMMAL khatam —
+             kisi bhi gaari par nahi ata; form saada hai: qisam, brand,
+             model, saal, rang, plate, malikiyat. -->
+      </div>
+
+      <!-- Marhala 6: Gaari Ki Tasaveer -->
+      <div class="regstep hidden" id="rgStep6">
+        <label for="rgRegFront">Gaari Ki Registration Book — Samne (lazmi)</label>
+        <input id="rgRegFront" type="file" accept="image/*">
+        <label for="rgProfilePhoto">Driver Ki Aam Photo (lazmi)</label>
+        <input id="rgProfilePhoto" type="file" accept="image/*">
+        <label for="rgRegBack">Registration Book — Peeche (ikhtiyari)</label>
+        <input id="rgRegBack" type="file" accept="image/*">
+        <label for="rgVehiclePhoto">Gaari Ki Tasveer (ikhtiyari)</label>
+        <input id="rgVehiclePhoto" type="file" accept="image/*">
+        <!-- 2026-12-05 (Boz ka hukm): Fitness / Insurance / Police Character
+             Certificate ke upload khane is form se khatam — ye kagaz
+             registration ka hissa nahi; driver baad mein apni app ke
+             "Mere Kagaz" se lagayega. -->
+      </div>
+
+      <!-- Marhala 7: Password — device-local hai, yahan nahi banta -->
+      <div class="regstep hidden" id="rgStep7">
+        <div class="infobox">🔒 <b>Password is form mein NAHI banta.</b> Driver ka password us ke apne phone (Driver app) par banta hai — asal password kabhi kisi server par nahi jata, sirf us ka nishan (fingerprint) jata hai. Driver pehli dafa app mein login karke apna password khud lagayega. Aap ko driver ka password janna ya likhna nahi hai.</div>
+      </div>
+
+      <!-- Marhala 8: Jaiza -->
+      <div class="regstep hidden" id="rgStep8">
+        <p class="note">Saari maloomat dobara dekh lein — ghalti ho to Peeche ja kar theek kar lein.</p>
+        <div class="kv" id="rgReview"></div>
+      </div>
+
+      <!-- Marhala 9: Sharait -->
+      <div class="regstep hidden" id="rgStep9">
+        <p class="note">Driver ko Boz Safar ki sharait parh/suna kar samjhayein aur us ki tasdeeq lein — baghair tasdeeq ke registration NAHI hogi.</p>
+        <div class="chkrow"><input type="checkbox" id="rgTerms"><span>Driver ne Boz Safar ki tamam Sharait parh/sun lein aur woh unhein qabool karta hai.</span></div>
+        <div class="chkrow"><input type="checkbox" id="rgAmanat"><span>Driver ko Rs 500 Amanat ki shart samjha di gayi hai — ye sirf us ki amanat hai, us mein se sirf fees kategi aur baqi raqam chhorne par wapas milegi. (Amanat Master ke paas jama hogi, is page se nahi.)</span></div>
+      </div>
+
+      <div id="errReg" class="err"></div>
+      <div id="okReg" class="okmsg"></div>
+      <div class="stepnav">
+        <button id="btnRgBack" class="btn-line hidden">← Peeche</button>
+        <button id="btnRgNext" class="btn-main">Aage Barhein →</button>
+        <button id="btnRgSubmit" class="btn-gold hidden">✓ Driver Register Karein</button>
+      </div>
+    </div>
+
+    <div class="card" id="baqiCard">
+      <h3>Baqi Kaam</h3>
+      <div id="baqiList"><p class="note">Load ho raha hai…</p></div>
+    </div>
+
+    <div class="card" id="driversCard">
+      <h3>Mere Drivers aur Hisaab</h3>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stDrivers">0</div><div class="t">Kul Drivers</div></div>
+        <div class="stat"><div class="n" id="stRides">0</div><div class="t">Kul Mukammal Rides</div></div>
+      </div>
+      <h3 style="margin-top:16px;">Meri Kamai (Fee)</h3>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stFeePct">—</div><div class="t">Meri Fee (Har Ride Ke Kiraya Par)</div></div>
+        <div class="stat"><div class="n" id="stFeeAmt">Rs 0</div><div class="t">Meri Kul Kamai</div></div>
+      </div>
+      <p class="note">Fee 10% service fee ki taqseem se hai — Partner 3%, Agent 2%. Ye sirf hisaab hai; Amanat/deposit ka muamla Master ke paas hota hai, is page se koi paisa nahi liya jata.</p>
+      <h3 style="margin-top:16px;">Aaj Ki Report</h3>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stTodayRides">0</div><div class="t">Aaj Ki Mukammal Rides</div></div>
+        <div class="stat"><div class="n" id="stTodayFare">Rs 0</div><div class="t">Aaj Ka Kul Kiraya</div></div>
+      </div>
+      <h3 style="margin-top:16px;">Haftay Ki Report <span style="font-size:13px; color:#33473B;">(pichle 7 din)</span></h3>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stWeekRides">0</div><div class="t">Haftay Ki Mukammal Rides</div></div>
+        <div class="stat"><div class="n" id="stWeekFare">Rs 0</div><div class="t">Haftay Ka Kul Kiraya</div></div>
+      </div>
+      <h3 style="margin-top:16px;">Is Mahine Ki Fee</h3>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stMonthRides">0</div><div class="t">Is Mahine Ki Mukammal Rides</div></div>
+        <div class="stat"><div class="n" id="stMonthFee">Rs 0</div><div class="t">Is Mahine Meri Fee</div></div>
+      </div>
+      <p class="note">Is mahine ka kul kiraya: <b id="stMonthFare">Rs 0</b> — aap ki is mahine ki fee usi par bani hai. Fee ki adaigi (payout) ka record Master ke paas hota hai; is page par sirf fee ka hisaab dikhta hai.</p>
+      <h3 style="margin-top:16px;">Mere Drivers</h3>
+      <div id="drvList"><p class="note">Load ho raha hai…</p></div>
+    </div>
+
+    <div class="card" id="branchCard">
+      <h3>🏢 Meri Branch / Office</h3>
+      <p class="note">Apni branch ka naam aur pura address likh kar Master ko bhejein. Master tasdeeq karke branch aap ke Partner page par laga dega. Har branch ka apna naam, sheher, pura address, mobile aur Gmail hoga — code wohi Partner code rahega.</p>
+      <label for="brName">Branch Ka Naam</label>
+      <input id="brName" type="text" placeholder="Masalan: Dilshad Ahmed Branch">
+      <label for="brCity">Sheher</label>
+      <input id="brCity" type="text" placeholder="Karachi">
+      <label for="brAddress">Pura Address</label>
+      <input id="brAddress" type="text" placeholder="Dukan / office ka pura address">
+      <label for="brMobile">Branch Mobile Number</label>
+      <input id="brMobile" type="tel" placeholder="03XX XXXXXXX">
+      <label for="brEmail">Branch Gmail</label>
+      <input id="brEmail" type="email" placeholder="branch@gmail.com">
+      <button class="btn-gold" onclick="sendBranchRequest()">Branch Master Ko Bhejein</button>
+    </div>
+    <script>
+    function sendBranchRequest(){
+      var n=document.getElementById('brName').value.trim();
+      var c=document.getElementById('brCity').value.trim();
+      var a=document.getElementById('brAddress').value.trim();
+      var m=document.getElementById('brMobile').value.trim();
+      var e=document.getElementById('brEmail').value.trim();
+      if(!n||!c||!a||!m){alert('Branch naam, sheher, pura address aur mobile lazmi likhein.');return;}
+      var text='Assalam o Alaikum, main Partner Dilshad Ahmed. Meri branch ki detail: Naam: '+n+', Sheher: '+c+', Address: '+a+', Mobile: '+m+', Gmail: '+e;
+      window.open('https://wa.me/923329467211?text='+encodeURIComponent(text),'_blank');
+    }
+    </script>
+    <div class="card" id="rehnumaiCard">
+      <h3>Rehnumai</h3>
+      <ul class="rehnumai">
+        <li><b>Driver shamil karna:</b> upar <b>Mere Link</b> mein se <b>Drivers Ko Bhejne Wala Link</b> driver ko WhatsApp par bhejein. Driver app download karke register karega to aap ka code khud bhara milega — aur driver aap ke record mein khud aa jayega.</li>
+        <li><b>Kagazon ki shartein:</b> driver ki ID tab active hoti hai jab us ke <b>CNIC</b> aur <b>Gaari</b> (registration) ki tasdeeq mukammal ho. Jo kagaz baqi hon, woh upar <b>Baqi Kaam</b> mein har driver ke naam ke saath nazar ate hain.</li>
+        <li><b>Amanat:</b> Rs 500 Amanat ka muamla Master ke paas hota hai — is page se Amanat nahi li jati. Driver ko Amanat ke liye Master se rabta karwayein.</li>
+        <li><b>Madad:</b> koi masla ho to malik se seedha WhatsApp par rabta karein.</li>
+      </ul>
+      <div class="contact"><a class="cbtn wa" href="https://wa.me/923329467211" target="_blank" rel="noopener">💬 Malik Se WhatsApp Par Rabta Karein</a></div>
+    </div>
+
+    <div class="card" id="walletCard">
+      <h3>Wallet</h3>
+      <p class="note">Aap ka Balance — Partner Hissa (3%)</p>
+      <div class="stats"><div class="stat"><div class="n" id="walletAmt">Rs 0</div><div class="t">Kul Hissa (3%)</div></div></div>
+      <p class="note">Ye hisaab asal rides par banta hai. Adaigi ka record Master ke paas hota hai, is page se paisa add nahi hota.</p>
+    </div>
+    <div class="card" id="supportCard">
+      <h3>Madad &amp; Support</h3>
+      <p class="note">Hamesha aap ke saath</p>
+      <div class="contact"><a class="cbtn wa" href="https://wa.me/923329467211" target="_blank" rel="noopener">💬 Live Chat — WhatsApp</a></div>
+      <div class="contact"><a class="cbtn" href="tel:+923329467211">📞 Call Support — 0332 9467211</a></div>
+      <div class="contact"><a class="cbtn" href="mailto:bozdarsafarcompany@gmail.com">✉️ Email Support</a></div>
+      <p class="note center" style="margin-top:10px;font-weight:800;">BOZ SAFAR · Bharose ki Sawari</p>
+    </div>
+
+    <button id="btnLogout" class="btn-line">Logout — Is Browser Se Niklein</button>
+    <p class="note center" style="margin-top:10px;">Logout ke baad is browser par dobara login karna hoga.</p>
+  </div>
+
+</main>
+<footer>Boz Safar — Pakistan ka apna safar · <span id="ftAgentPart" style="display:none"><span id="ftRoleLabel">Agent</span> Contact Number: <span id="ftAgentNum"></span> · </span>Malik Contact Number: 0332 9467211</footer>
+
+<script>
+'use strict';
+/* =====================================================================
+   Boz Safar — Agent Web Panel
+   Ye page app (P+D) ke agent access ko hubahu dohrati hai:
+   pehchan mobile se (agents table), Gmail 6-digit code (Supabase Auth
+   email OTP), link_agent RPC, phir agent ke drivers ki list.
+   Tafseel: SPEC.md
+   ===================================================================== */
+
+// --- Backend coordinates (backend.dart: Backend._base / _authBase / _key)
+const SUPABASE_URL = 'https://ndcnqotfqpgkgsngewug.supabase.co';
+const REST = SUPABASE_URL + '/rest/v1';
+const AUTH = SUPABASE_URL + '/auth/v1';
+const ANON_KEY = 'sb_publishable_3TWtf4zT6xJzuyb0fsMuWQ_Fjkyk3LE';
+
+// Agent ka recruitment link (agent_section.dart: agentLinkFor)
+function driverLinkFor(code) {
+  return 'https://bozdarstudio.github.io/bozdar-safar/agent.html?code=' + code;
+}
+// Is panel ka apna URL us agent ke code ke saath ("Mera Page")
+function myPageUrl(code) {
+  const base = (location.origin && location.origin !== 'null')
+    ? location.origin + location.pathname
+    : location.href.split('?')[0];
+  return base + '?code=' + code;
+}
+
+// --- Halat (state)
+let session = null;        // {access_token, refresh_token, expires_at, email}
+let pendingAgent = null;   // pehchana gaya agent, OTP baqi hai
+let currentAgent = null;   // login ke baad ka agent
+let urlCode = '';          // ?code= se aya code (ho to)
+let otpSent = false;
+let otpAttempts = 0;
+let otpBlocked = false;
+let cooldownLeft = 0;
+let cooldownTimer = null;
+
+// --- Chhote helpers
+const $ = id => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function showErr(id, msg) { const e = $(id); e.textContent = msg; e.style.display = 'block'; }
+function hideErr(id) { $(id).style.display = 'none'; }
+function showOk(id, msg) { const e = $(id); e.textContent = msg; e.style.display = 'block'; }
+function hideOk(id) { $(id).style.display = 'none'; }
+function showScreen(name) {
+  ['scr-loading', 'scr-login', 'scr-confirm', 'scr-profile'].forEach(s => {
+    $(s).classList.toggle('hidden', s !== name);
+  });
+  window.scrollTo(0, 0);
+}
+function setBusy(btn, busy, busyText) {
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.disabled = busy;
+  btn.textContent = busy ? (busyText || 'Rukayein…') : btn.dataset.label;
+}
+
+// --- Normalize (AgentApi.normMobile / normCode ki hubahu copy)
+function normMobile(s) {
+  let d = String(s || '').replace(/[^0-9]/g, '');
+  if (d.startsWith('92') && d.length === 12) d = '0' + d.substring(2);
+  return d;
+}
+function normCode(s) { return String(s || '').trim().toUpperCase(); }
+
+// --- Session (localStorage) — app ke SharedPreferences session ka hum-naam
+const LS_SESSION = 'boz_agent_session';
+const LS_CODE = 'boz_agent_code';
+function saveSession(s) {
+  session = s;
+  try { localStorage.setItem(LS_SESSION, JSON.stringify(s)); } catch (e) {}
+}
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(LS_SESSION);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function clearSession() {
+  session = null;
+  currentAgent = null;
+  try {
+    localStorage.removeItem(LS_SESSION);
+    localStorage.removeItem(LS_CODE);
+  } catch (e) {}
+}
+function bearer() {
+  return (session && session.access_token) ? session.access_token : ANON_KEY;
+}
+
+// --- HTTP helpers (app ke _get / _authPost / _rpc wali shakal)
+async function restGet(path) {
+  const r = await fetch(REST + path, {
+    headers: { 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + bearer() }
+  });
+  if (!r.ok) throw new Error('rest ' + r.status);
+  return r.json();
+}
+async function authPost(path, body, bearerOverride) {
+  const r = await fetch(AUTH + path, {
+    method: 'POST',
+    headers: {
+      'apikey': ANON_KEY,
+      'Authorization': 'Bearer ' + (bearerOverride || ANON_KEY),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  return { ok: r.ok, status: r.status, json: j };
+}
+async function rpc(name, args) {
+  const r = await fetch(REST + '/rpc/' + name, {
+    method: 'POST',
+    headers: {
+      'apikey': ANON_KEY,
+      'Authorization': 'Bearer ' + bearer(),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(args)
+  });
+  if (!r.ok) throw new Error('rpc ' + r.status);
+  try { return await r.json(); } catch (e) { return null; }
+}
+
+// --- Session refresh (app: muddat 60s se kam baqi ho to refresh)
+async function refreshSession() {
+  if (!session || !session.refresh_token) return false;
+  const res = await authPost('/token?grant_type=refresh_token', {
+    refresh_token: session.refresh_token
+  });
+  if (!res.ok || !res.json || !res.json.access_token) return false;
+  saveSession({
+    access_token: res.json.access_token,
+    refresh_token: res.json.refresh_token || session.refresh_token,
+    expires_at: Date.now() + (res.json.expires_in || 3600) * 1000,
+    email: session.email
+  });
+  return true;
+}
+async function ensureSession() {
+  if (!session) return false;
+  if (Date.now() > session.expires_at - 60000) return refreshSession();
+  return true;
+}
+function storeSessionFromAuth(j, email) {
+  saveSession({
+    access_token: j.access_token,
+    refresh_token: j.refresh_token || '',
+    expires_at: Date.now() + (j.expires_in || 3600) * 1000,
+    email: email
+  });
+}
+
+// --- Agents parhna (AgentApi)
+function agentFromRow(r) {
+  return {
+    id: String(r.id || ''),
+    name: String(r.name || ''),
+    mobile: String(r.mobile || ''),
+    city: String(r.city || ''),
+    code: String(r.code || ''),
+    active: r.active === true,
+    archived: r.archived === true,
+    email: String(r.email || '').trim().toLowerCase(),
+    // Per-record role (sql-agents-role.sql): 'partner' ho to is
+    // bandy ke page par "Partner" likha ayega, warna "Agent".
+    // Column abhi na ho to khaali — label 'Agent' hi rehta hai.
+    role: String(r.role || '').trim().toLowerCase(),
+    // E-1 AUDIT FIX (2026-12-05): Master ka set kiya hua custom
+    // fee % — pehle ye field map hi nahi hota tha, is liye
+    // feePercentFor() hamesha role wala 3%/2% hi lagata tha aur
+    // custom rate wale bande ki kamai ka hisaab ghalat banta tha.
+    partner_fee_percent: Number(r.partner_fee_percent) || 0
+  };
+}
+async function fetchAgentByCode(code) {
+  const c = normCode(code);
+  if (!c) return null;
+  // v2026-11-16 FIX: agents table par anon REST parhai band hai
+  // (42501) — pehchan ab SECURITY DEFINER RPC se hoti hai.
+  const data = await rpc('agent_lookup_by_code', { p_code: c });
+  if (!Array.isArray(data) || !data.length) return null;
+  return agentFromRow(data[0]);
+}
+// Ek hi number par kai purani rows hon to zinda ID ko tarjeeh:
+// active > band > archived.
+function pickAgent(matches) {
+  if (!matches.length) return null;
+  return matches.find(a => a.active && !a.archived)
+      || matches.find(a => !a.archived)
+      || matches[0];
+}
+async function findAgentByMobile(mobile) {
+  const m = normMobile(mobile);
+  if (m.length < 10) return null;
+  const data = await rpc('agent_lookup_by_mobile', { p_mobile: m });
+  if (!Array.isArray(data) || !data.length) return null;
+  return pickAgent(data.map(agentFromRow));
+}
+async function findAgentByEmail(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return null;
+  const data = await rpc('agent_lookup_by_email', { p_email: e });
+  if (!Array.isArray(data) || !data.length) return null;
+  return pickAgent(data.map(agentFromRow));
+}
+
+// --- link_agent RPC (Backend.linkAgentIdentity) — session lazmi
+async function linkAgent(agentId) {
+  if (!agentId || !session) return false;
+  try {
+    const r = await rpc('link_agent', { p_agent_id: agentId });
+    return r === true;
+  } catch (e) { return false; }
+}
+
+// --- Gmail OTP (Backend.sendEmailOtp / verifyEmailOtp)
+// FIX/GUARD (2026-11-22): OTP email ka body ye panel NAHI banata —
+// Supabase Dashboard ka Auth email template banata hai, aur default
+// template mein {{ .Token }} (6-digit code) hota hi NAHI, sirf link
+// hota hai — yehi "khali OTP message" ki asal wajah hai. Canonical
+// template: fix-pack/supabase-auth-email-templates.md (Magic Link +
+// Confirm signup dono mein paste lazmi). Template badalne se
+// pehle/baad mein fix-pack/check-otp-template.sh lazmi chalain —
+// {{ .Token }} na ho to template FAIL hai, us se bhejna mana hai.
+async function sendEmailOtp(email) {
+  const res = await authPost('/otp', { email: email, create_user: true });
+  return res.ok;
+}
+async function verifyEmailOtp(email, code) {
+  const res = await authPost('/verify', { email: email, token: code, type: 'email' });
+  if (!res.ok || !res.json || !res.json.access_token) return false;
+  storeSessionFromAuth(res.json, email);
+  return true;
+}
+
+// --- Password (Backend.signInWithPassword / updateAuthPassword)
+async function signInWithPassword(email, password) {
+  const res = await authPost('/token?grant_type=password', {
+    email: email, password: password
+  });
+  if (!res.ok || !res.json || !res.json.access_token) return false;
+  storeSessionFromAuth(res.json, email);
+  return true;
+}
+async function updateAuthPassword(newPassword) {
+  if (!session || !session.access_token) return false;
+  await ensureSession();
+  const r = await fetch(AUTH + '/user', {
+    method: 'PUT',
+    headers: {
+      'apikey': ANON_KEY,
+      'Authorization': 'Bearer ' + session.access_token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ password: newPassword })
+  });
+  return r.ok;
+}
+
+// --- Drivers (AgentApi.fetchAgentDrivers) — paisa NAHI dikhta (v1.4.40 usool)
+function docLabel(s) {
+  if (s === 'verified') return '<span class="st-ok">Tasdeeq ho gayi</span>';
+  if (s === 'rejected') return '<span class="st-bad">Reject ho gayi</span>';
+  return '<span class="st-wait">Intizaar hai</span>';
+}
+function docChip(label, s) {
+  if (s === 'verified') return '<span class="chip ok">' + label + ' ✓ Tasdeeq</span>';
+  if (s === 'rejected') return '<span class="chip bad">' + label + ' ✗ Reject</span>';
+  return '<span class="chip wait">' + label + ' ⏳ Intizaar</span>';
+}
+// Din ki pehchan Asia/Karachi ke hisaab se — backend ke waqt UTC
+// mein likhe jate hain, "aaj" se murad Karachi ka din hai.
+function karachiDayKey(ts) {
+  const d = (ts instanceof Date) ? ts : new Date(ts);
+  if (!d || isNaN(d.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(d);
+  } catch (e) {
+    const p = new Date(d.getTime() + 5 * 3600 * 1000);
+    return p.getUTCFullYear() + '-' + String(p.getUTCMonth() + 1).padStart(2, '0') + '-' + String(p.getUTCDate()).padStart(2, '0');
+  }
+}
+// WhatsApp number ki shakal: 03xx… → 92xx… (wa.me ke liye)
+function waNumber(m) {
+  const d = normMobile(m);
+  if (d.length === 11 && d.charAt(0) === '0') return '92' + d.substring(1);
+  const raw = String(m || '').replace(/[^0-9]/g, '');
+  if (raw.length === 12 && raw.indexOf('92') === 0) return raw;
+  return '';
+}
+// Baqi Kaam: ek driver ke reh gaye KAGAZ ki saaf fehrist.
+// (Owner ka hukm 2026-11-21: Amanat/deposit sirf Master app ka
+// kaam hai — is page ke naye hison mein deposit NAHI ata, aur
+// Baqi Kaam sirf kagazon ki list hai.)
+function pendingItems(d) {
+  const items = [];
+  const docs = [['CNIC', d.cnicStatus], ['Gaari', d.gaariStatus], ['Licence', d.licenceStatus]];
+  docs.forEach(pair => {
+    const label = pair[0], s = pair[1];
+    if (s === 'verified') return;
+    items.push(s === 'rejected'
+      ? label + ' reject ho gayi hai — dobara bhejni hai'
+      : label + ' ki tasdeeq baqi hai');
+  });
+  return items;
+}
+async function fetchAgentDrivers(code) {
+  const c = normCode(code);
+  if (!c) return { drivers: [], todayRides: 0, todayFare: 0, weekRides: 0, weekFare: 0, totalFare: 0, monthRides: 0, monthFare: 0 };
+  const rows = await restGet('/drivers?select=id,name,mobile,vehicle,vehicle_brand,vehicle_model,plate,active,online,cnic_status,gaari_status,licence_status&agent_code=eq.' + encodeURIComponent(c) + '&order=name.asc');
+  if (!Array.isArray(rows) || !rows.length) return { drivers: [], todayRides: 0, todayFare: 0, weekRides: 0, weekFare: 0, totalFare: 0, monthRides: 0, monthFare: 0 };
+  const ids = rows.map(r => String(r.id || '')).filter(x => x.length > 0);
+  const counts = {};
+  // Har driver ka apna kul kiraya (2026-12-04, malik ki manzoori
+  // se): taake har driver ke saath us se bani hui fee ka khulasa
+  // usi card par dikh sake.
+  const fareBy = {};
+  let todayRides = 0;
+  let todayFare = 0;
+  let weekRides = 0;
+  let weekFare = 0;
+  let monthRides = 0;
+  let monthFare = 0;
+  // Kul kiraya (2026-12-04): fee/kamai ke kul hisaab ke liye.
+  let totalFare = 0;
+  const todayKey = karachiDayKey(new Date());
+  const monthKey = todayKey.substring(0, 7);
+  // Haftay Ki Report: pichle 7 Karachi din (aaj shamil) ki pehchan
+  const weekKeys = {};
+  for (let i = 0; i < 7; i++) {
+    weekKeys[karachiDayKey(new Date(Date.now() - i * 86400000))] = true;
+  }
+  if (ids.length) {
+    try {
+      const rides = await restGet('/rides?select=driver_id,fare,waiting_charges,fee,date&status=eq.completed&driver_id=in.(' + ids.join(',') + ')&limit=10000');
+      if (Array.isArray(rides)) {
+        rides.forEach(r => {
+          const did = String(r.driver_id || '');
+          const rFare = (Number(r.fare) || 0) + (Number(r.waiting_charges) || 0);
+          if (did) {
+            counts[did] = (counts[did] || 0) + 1;
+            fareBy[did] = (fareBy[did] || 0) + rFare;
+          }
+          totalFare += rFare;
+          // Aaj Ki Report: ride ke din ka column rides.date hai
+          // (Master ki Daily Briefing bhi yahi istemal karti hai —
+          // completed_at naam ka koi column hai hi nahi). Kul
+          // kiraya sirf yahan, ek jama number ki shakal mein ata
+          // hai — kisi ek driver ka paisa NAHI dikhta (v1.4.40).
+          const rk = r.date ? karachiDayKey(r.date) : '';
+          if (rk && rk === todayKey) {
+            todayRides += 1;
+            todayFare += (Number(r.fare) || 0) + (Number(r.waiting_charges) || 0);
+          }
+          // Haftay Ki Report: wohi ek jama usool — pichle 7 din
+          // ki rides aur un ka kul kiraya, sirf ek number.
+          if (rk && weekKeys[rk]) {
+            weekRides += 1;
+            weekFare += (Number(r.fare) || 0) + (Number(r.waiting_charges) || 0);
+          }
+          // Is Mahine Ki Fee: Karachi ke maujooda mahine ki rides
+          // aur un ka kul kiraya — fee usi par banti hai.
+          if (rk && rk.substring(0, 7) === monthKey) {
+            monthRides += 1;
+            monthFare += rFare;
+          }
+        });
+      }
+    } catch (e) { /* rides na milein to ginti 0 — list phir bhi dikhegi */ }
+  }
+  const drivers = rows.map(r => ({
+    id: String(r.id || ''),
+    name: String(r.name || ''),
+    mobile: String(r.mobile || ''),
+    vehicle: [r.vehicle, r.vehicle_brand, r.vehicle_model]
+      .map(x => String(x || '').trim()).filter(x => x.length > 0).join(' · '),
+    plate: String(r.plate || ''),
+    active: r.active === true,
+    online: r.online === true,
+    cnicStatus: String(r.cnic_status || ''),
+    gaariStatus: String(r.gaari_status || ''),
+    licenceStatus: String(r.licence_status || ''),
+    rides: counts[String(r.id || '')] || 0,
+    fare: fareBy[String(r.id || '')] || 0
+  }));
+  return { drivers: drivers, todayRides: todayRides, todayFare: todayFare, weekRides: weekRides, weekFare: weekFare, totalFare: totalFare, monthRides: monthRides, monthFare: monthFare };
+}
+</script>
+
+<script>
+'use strict';
+/* ================= UI flow ================= */
+
+// --- Screen 1: mobile se pehchan
+$('btnFind')?.addEventListener('click', async () => {
+  hideErr('errLogin');
+  const mobile = $('inMobile').value;
+  if (normMobile(mobile).length < 10) {
+    showErr('errLogin', 'Sahi mobile number likhein — wohi jo Master ke record mein darj hai.');
+    return;
+  }
+  const btn = $('btnFind');
+  setBusy(btn, true);
+  try {
+    const a = await findAgentByMobile(mobile);
+    setBusy(btn, false);
+    if (!a) {
+      showErr('errLogin', 'Is number par koi ' + roleWord + ' ID nahi mili — number dobara check karein, ya Master se rabta karein.');
+      return;
+    }
+    if (a.archived) {
+      showErr('errLogin', 'Ye ID mojood nahi hai — Master se rabta karein.');
+      return;
+    }
+    if (urlCode && normCode(urlCode) !== normCode(a.code)) {
+      showErr('errLogin', 'Ye link kisi aur ' + roleWord + ' ka hai — apna wala link istemal karein jo Master ne aap ko bheja tha.');
+      return;
+    }
+    pendingAgent = a;
+    applyRole(a);
+    $('cfAvatar').textContent = a.name ? a.name.charAt(0).toUpperCase() : '?';
+    $('cfName').textContent = a.name || '—';
+    $('cfCode').textContent = a.code;
+    $('cfCity').textContent = a.city ? ('Sheher: ' + a.city) : '';
+    $('inEmail').value = ''; // D-4: record email prefill NAHI (leak band)
+    otpSent = false; otpAttempts = 0; otpBlocked = false;
+    $('otpArea').classList.add('hidden');
+    $('inCode').value = '';
+    hideErr('errOtp'); hideOk('okOtp');
+    showScreen('scr-confirm');
+  } catch (e) {
+    setBusy(btn, false);
+    showErr('errLogin', 'Server se rabta nahi ho saka — internet check karke dobara koshish karein.');
+  }
+});
+
+// --- Screen 2: Gmail code
+function startCooldown(btn) {
+  btn = btn || $('btnSendCode');
+  clearInterval(cooldownTimer);
+  cooldownLeft = 60;
+  btn.disabled = true;
+  btn.textContent = 'Dobara code: ' + cooldownLeft + 's';
+  cooldownTimer = setInterval(() => {
+    cooldownLeft -= 1;
+    if (cooldownLeft <= 0) {
+      clearInterval(cooldownTimer);
+      btn.disabled = false;
+      btn.textContent = 'Dobara Code Bhejein';
+    } else {
+      btn.textContent = 'Dobara code: ' + cooldownLeft + 's';
+    }
+  }, 1000);
+}
+$('btnSendCode').addEventListener('click', async () => {
+  hideErr('errOtp'); hideOk('okOtp');
+  const email = $('inEmail').value.trim().toLowerCase();
+  if (email.length < 5 || !email.includes('@') || !email.split('@').pop().includes('.')) {
+    showErr('errOtp', 'Sahi Gmail likhein — code usi par jayega.');
+    return;
+  }
+  const btn = $('btnSendCode');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await sendEmailOtp(email); } catch (e) { ok = false; }
+  // Malik wala code bhi ban jaye — wohi code is screen par chalega.
+  try { await rpc('request_login_code', { p_email: email }); } catch (e) {}
+  setBusy(btn, false);
+  if (!ok) {
+    showErr('errOtp', 'Code nahi bheja ja saka — Gmail dobara check karke phir koshish karein.');
+    return;
+  }
+  otpSent = true; otpAttempts = 0; otpBlocked = false;
+  $('otpArea').classList.remove('hidden');
+  showOk('okOtp', 'Code aap ke Gmail par bhej diya gaya hai — Gmail khol kar 6 numberon wala code yahan likhein. Agar Gmail par code na aye to malik se code le kar wohi yahan likh dein — wohi chalega.');
+  startCooldown();
+});
+$('btnVerify').addEventListener('click', async () => {
+  hideErr('errOtp'); hideOk('okOtp');
+  if (otpBlocked) {
+    showErr('errOtp', 'Ye code band ho gaya hai — pehle naya code mangwayein.');
+    return;
+  }
+  const email = $('inEmail').value.trim().toLowerCase();
+  const code = $('inCode').value.trim();
+  if (code.length !== 6) {
+    showErr('errOtp', 'Poora 6 numberon wala code likhein.');
+    return;
+  }
+  const btn = $('btnVerify');
+  setBusy(btn, true);
+  let ok = false;
+  let viaOwnerCode = false;
+  try { ok = await signInWithPassword(email, code); viaOwnerCode = ok; } catch (e) { ok = false; }
+  if (!ok) {
+    try { ok = await verifyEmailOtp(email, code); } catch (e) { ok = false; }
+  }
+  if (ok && viaOwnerCode) {
+    try { await rpc('mark_login_code_used', { p_email: email }); } catch (e) {}
+  }
+  setBusy(btn, false);
+  if (!ok) {
+    otpAttempts += 1;
+    if (otpAttempts >= 5) {
+      otpBlocked = true;
+      showErr('errOtp', 'Bohat zyada ghalat koshishen — ye code band ho gaya hai. Naya code mangwayein.');
+    } else {
+      showErr('errOtp', 'Code ghalat hai — Gmail wala sab se naya code, ya malik wala code, likhein.');
+    }
+    return;
+  }
+  await afterVerified(pendingAgent, email);
+});
+$('btnBack').addEventListener('click', () => {
+  pendingAgent = null;
+  clearInterval(cooldownTimer);
+  showScreen('scr-login');
+});
+
+// Verify kamyab — dono raston (code / password) ka mushtarka darwaza.
+async function afterVerified(agent, email) {
+  if (!agent) { showScreen('scr-login'); return; }
+  // Password raste wali sakhti (app se): record ki email kisi aur ki
+  // ho to ye dakhla is ID ka nahi.
+  // D-4: lookup RPCs ab email nahi detin — tasdeeq is tarah:
+  // user ke likhe email se record dhoondo, id wohi hona chahiye.
+  let emailOk = agent.email ? agent.email === email : false;
+  if (!agent.email) {
+    try { const m = await findAgentByEmail(email); emailOk = !!(m && m.id === agent.id); } catch (e) { emailOk = false; }
+  }
+  if (!emailOk) {
+    clearSession();
+    showScreen('scr-login');
+    showErr('errLogin', 'Ye Gmail is ID ki nahi hai — wohi Gmail istemal karein jo Master ke record mein hai, ya Master se rabta karein.');
+    return;
+  }
+  await linkAgent(agent.id); // best-effort, app ki tarah
+  try { localStorage.setItem(LS_CODE, agent.code); } catch (e) {}
+  currentAgent = agent;
+  await renderProfile();
+}
+
+// --- Password se login
+$('btnPwLogin').addEventListener('click', async () => {
+  hideErr('errPwLogin');
+  const email = $('inPwEmail').value.trim().toLowerCase();
+  const pw = $('inPwPass').value;
+  if (!email.includes('@') || !pw) {
+    showErr('errPwLogin', 'Apna Gmail aur password likhein.');
+    return;
+  }
+  const btn = $('btnPwLogin');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await signInWithPassword(email, pw); } catch (e) { ok = false; }
+  if (!ok) {
+    setBusy(btn, false);
+    showErr('errPwLogin', 'Login nahi ho saka — Gmail ya password ghalat hai. Password pehli dafa Gmail code se login karke lagta hai.');
+    return;
+  }
+  try {
+    const a = await findAgentByEmail(email);
+    if (!a) {
+      clearSession();
+      setBusy(btn, false);
+      showErr('errPwLogin', 'Is Gmail par koi ' + roleWord + ' ID nahi mili — Master se rabta karein.');
+      return;
+    }
+    if (a.archived) {
+      clearSession();
+      setBusy(btn, false);
+      showErr('errPwLogin', 'Ye ID mojood nahi hai — Master se rabta karein.');
+      return;
+    }
+    // App ki shart: link_agent true jawab de, warna session saaf.
+    const linked = await linkAgent(a.id);
+    if (!linked) {
+      clearSession();
+      setBusy(btn, false);
+      showErr('errPwLogin', 'Ye Gmail is ID ki nahi hai — Master se rabta karein.');
+      return;
+    }
+    try {
+      localStorage.setItem(LS_CODE, a.code);
+      localStorage.setItem('boz_agent_pw_set_' + a.code, '1');
+    } catch (e) {}
+    currentAgent = a;
+    setBusy(btn, false);
+    await renderProfile();
+  } catch (e) {
+    setBusy(btn, false);
+    showErr('errPwLogin', 'Server se rabta nahi ho saka — dobara koshish karein.');
+  }
+});
+
+// --- Password restore (Boz ka hukm 2026-12-05): partner/agent apna
+// password KHUD restore kare — Master/owner ki madad bilkul nahi.
+// Tartib wohi hai jo Gmail-first login ki hai: Gmail par code foran
+// jata hai (send se pehle KOI record lookup nahi), code tasdeeq par
+// banda authenticated ho jata hai, phir wohi updateAuthPassword se
+// naya password lagta hai — aur record matching (findAgentByEmail +
+// afterVerified wala link_agent rasta) password lagne ke BAAD hoti
+// hai. Record na mile to kisi aur ka data kabhi nahi khulta.
+$('btnForgotPw').addEventListener('click', () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  const pre = $('inPwEmail').value.trim();
+  if (pre) $('inRestoreEmail').value = pre;
+  $('restoreArea').classList.toggle('hidden');
+});
+$('btnRestoreSend').addEventListener('click', async () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  const email = $('inRestoreEmail').value.trim().toLowerCase();
+  if (email.length < 5 || !email.includes('@') || !email.split('@').pop().includes('.')) {
+    showErr('errRestore', 'Sahi Gmail likhein — code usi par jayega.');
+    return;
+  }
+  const btn = $('btnRestoreSend');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await sendEmailOtp(email); } catch (e) { ok = false; }
+  // Malik wala code bhi ban jaye — wohi code neeche chalega.
+  // (Ye send ke BAAD hai; OTP bhejna is par nahi rukta.)
+  try { await rpc('request_login_code', { p_email: email }); } catch (e) {}
+  setBusy(btn, false);
+  if (!ok) {
+    showErr('errRestore', 'Code nahi bheja ja saka — Gmail dobara check karke phir koshish karein.');
+    return;
+  }
+  otpSent = true; otpAttempts = 0; otpBlocked = false;
+  $('restoreOtpArea').classList.remove('hidden');
+  $('restorePwArea').classList.add('hidden');
+  showOk('okRestore', 'Code aap ke Gmail par bhej diya gaya hai — Gmail khol kar 6 numberon wala code yahan likhein. Agar Gmail par code na aye to malik se code le kar wohi yahan likh dein — wohi chalega.');
+  startCooldown(btn);
+});
+$('btnRestoreVerify').addEventListener('click', async () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  if (otpBlocked) {
+    showErr('errRestore', 'Ye code band ho gaya hai — pehle naya code mangwayein.');
+    return;
+  }
+  const email = $('inRestoreEmail').value.trim().toLowerCase();
+  const code = $('inRestoreCode').value.trim();
+  if (code.length !== 6) {
+    showErr('errRestore', 'Poora 6 numberon wala code likhein.');
+    return;
+  }
+  const btn = $('btnRestoreVerify');
+  setBusy(btn, true);
+  let ok = false;
+  let viaOwnerCode = false;
+  try { ok = await signInWithPassword(email, code); viaOwnerCode = ok; } catch (e) { ok = false; }
+  if (!ok) {
+    try { ok = await verifyEmailOtp(email, code); } catch (e) { ok = false; }
+  }
+  if (ok && viaOwnerCode) {
+    try { await rpc('mark_login_code_used', { p_email: email }); } catch (e) {}
+  }
+  setBusy(btn, false);
+  if (!ok) {
+    otpAttempts += 1;
+    if (otpAttempts >= 5) {
+      otpBlocked = true;
+      showErr('errRestore', 'Bohat zyada ghalat koshishen — ye code band ho gaya hai. Naya code mangwayein.');
+    } else {
+      showErr('errRestore', 'Code ghalat hai — Gmail wala sab se naya code, ya malik wala code, likhein.');
+    }
+    return;
+  }
+  // Code tasdeeq — banda authenticated hai. Ab naya password wala
+  // hissa khule ga; record matching password lagne ke baad hogi.
+  $('restoreOtpArea').classList.add('hidden');
+  $('restorePwArea').classList.remove('hidden');
+  showOk('okRestore', 'Code tasdeeq ho gaya ✓ — ab apna naya password lagayein.');
+});
+$('btnRestoreSet').addEventListener('click', async () => {
+  hideErr('errRestore'); hideOk('okRestore');
+  const email = $('inRestoreEmail').value.trim().toLowerCase();
+  const p1 = $('inRestorePw').value;
+  const p2 = $('inRestorePw2').value;
+  if (p1.length < 6) { showErr('errRestore', 'Password kam az kam 6 haroof ka rakhein.'); return; }
+  if (p1 !== p2) { showErr('errRestore', 'Dono password ek jaise nahi hain — dobara likhein.'); return; }
+  const btn = $('btnRestoreSet');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await updateAuthPassword(p1); } catch (e) { ok = false; }
+  if (!ok) {
+    setBusy(btn, false);
+    showErr('errRestore', 'Password nahi lag saka — dobara koshish karein.');
+    return;
+  }
+  // Password lag gaya — AB is Gmail se record milaya jayega
+  // (Gmail-first wala tartib: matching hamesha login ke baad).
+  let a = null;
+  let lookupFailed = false;
+  try { a = await findAgentByEmail(email); } catch (e) { lookupFailed = true; }
+  setBusy(btn, false);
+  if (lookupFailed) {
+    showErr('errRestore', 'Password lag gaya hai, lekin server se rabta nahi ho saka — apne naye password se login karke dekhein.');
+    return;
+  }
+  if (!a) {
+    clearSession();
+    showErr('errRestore', 'Password lag gaya hai, lekin is Gmail se koi ' + roleWord + ' record nahi juda — Master se rabta karein.');
+    return;
+  }
+  if (a.archived) {
+    clearSession();
+    showErr('errRestore', 'Ye ID mojood nahi hai — Master se rabta karein.');
+    return;
+  }
+  if (urlCode && normCode(urlCode) !== normCode(a.code)) {
+    clearSession();
+    showErr('errRestore', 'Ye link kisi aur ' + roleWord + ' ka hai — apna wala link istemal karein jo Master ne aap ko bheja tha.');
+    return;
+  }
+  try { localStorage.setItem('boz_agent_pw_set_' + a.code, '1'); } catch (e) {}
+  await afterVerified(a, email);
+});
+
+// --- Gmail-first login (Boz ka hukm 2026-12-05): Gmail jo bhi ho,
+// record ho ya na ho, OTP lazmi jayega — bhejne se pehle KOI record
+// lookup nahi hota. Record matching sirf code verify hone ke BAAD
+// hoti hai (findAgentByEmail + afterVerified wala link_agent rasta).
+$('btnShowPassword').addEventListener('click', () => {
+  $('passwordCard').classList.toggle('hidden');
+});
+$('btnGmailSend').addEventListener('click', async () => {
+  hideErr('errGmail'); hideOk('okGmail');
+  const email = $('inGmailFirst').value.trim().toLowerCase();
+  if (email.length < 5 || !email.includes('@') || !email.split('@').pop().includes('.')) {
+    showErr('errGmail', 'Sahi Gmail likhein — code usi par jayega.');
+    return;
+  }
+  const btn = $('btnGmailSend');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await sendEmailOtp(email); } catch (e) { ok = false; }
+  // Malik wala code bhi ban jaye — wohi code neeche chalega.
+  // (Ye send ke BAAD hai; OTP bhejna is par nahi rukta.)
+  try { await rpc('request_login_code', { p_email: email }); } catch (e) {}
+  setBusy(btn, false);
+  if (!ok) {
+    showErr('errGmail', 'Code nahi bheja ja saka — Gmail dobara check karke phir koshish karein.');
+    return;
+  }
+  otpSent = true; otpAttempts = 0; otpBlocked = false;
+  $('gmailOtpArea').classList.remove('hidden');
+  $('gmailFirstFields').classList.add('hidden');
+  $('btnShowPassword').classList.add('hidden');
+  $('passwordCard').classList.add('hidden');
+  showOk('okGmail', 'Code aap ke Gmail par bhej diya gaya hai — Gmail khol kar 6 numberon wala code yahan likhein. Agar Gmail par code na aye to malik se code le kar wohi yahan likh dein — wohi chalega.');
+  startCooldown(btn);
+});
+$('btnGmailVerify').addEventListener('click', async () => {
+  hideErr('errGmail'); hideOk('okGmail');
+  if (otpBlocked) {
+    showErr('errGmail', 'Ye code band ho gaya hai — pehle naya code mangwayein.');
+    return;
+  }
+  const email = $('inGmailFirst').value.trim().toLowerCase();
+  const code = $('inGmailCode').value.trim();
+  if (code.length !== 6) {
+    showErr('errGmail', 'Poora 6 numberon wala code likhein.');
+    return;
+  }
+  const btn = $('btnGmailVerify');
+  setBusy(btn, true);
+  let ok = false;
+  let viaOwnerCode = false;
+  try { ok = await signInWithPassword(email, code); viaOwnerCode = ok; } catch (e) { ok = false; }
+  if (!ok) {
+    try { ok = await verifyEmailOtp(email, code); } catch (e) { ok = false; }
+  }
+  if (ok && viaOwnerCode) {
+    try { await rpc('mark_login_code_used', { p_email: email }); } catch (e) {}
+  }
+  if (!ok) {
+    setBusy(btn, false);
+    otpAttempts += 1;
+    if (otpAttempts >= 5) {
+      otpBlocked = true;
+      showErr('errGmail', 'Bohat zyada ghalat koshishen — ye code band ho gaya hai. Naya code mangwayein.');
+    } else {
+      showErr('errGmail', 'Code ghalat hai — Gmail wala sab se naya code, ya malik wala code, likhein.');
+    }
+    return;
+  }
+  // Verify ho gaya — AB is Gmail se record milaya jayega. Record na
+  // mile to session saaf — kisi aur ka data kabhi nahi khulta.
+  let a = null;
+  let lookupFailed = false;
+  try { a = await findAgentByEmail(email); } catch (e) { lookupFailed = true; }
+  if (lookupFailed) {
+    setBusy(btn, false);
+    showErr('errGmail', 'Server se rabta nahi ho saka — dobara koshish karein.');
+    return;
+  }
+  if (!a) {
+    clearSession();
+    setBusy(btn, false);
+    showErr('errGmail', 'Login ho gaya hai, lekin is Gmail se koi ' + roleWord + ' record nahi juda — Master se rabta karein.');
+    return;
+  }
+  if (a.archived) {
+    clearSession();
+    setBusy(btn, false);
+    showErr('errGmail', 'Ye ID mojood nahi hai — Master se rabta karein.');
+    return;
+  }
+  if (urlCode && normCode(urlCode) !== normCode(a.code)) {
+    clearSession();
+    setBusy(btn, false);
+    showErr('errGmail', 'Ye link kisi aur ' + roleWord + ' ka hai — apna wala link istemal karein jo Master ne aap ko bheja tha.');
+    return;
+  }
+  setBusy(btn, false);
+  await afterVerified(a, email);
+});
+
+// "Partner" ya "Agent" ka label HAR BANDY ke apne record se ata
+// hai (owner ka hukm 2026-11-21): agents.role 'partner' ho to
+// us ke page par "Partner", warna "Agent" — taake Partner ko
+// bura na lage, aur baqi agents ko "Agent" hi dikhe. Andar ka
+// record sab ka agent wala hi rehta hai.
+// purana fallback do kaam karta hai: (1) Partner-wale ikhtiyarat
+// (driver band/active, ID repair) ki sarhad — backend RPCs bhi
+// sirf in codes par chalte hain; (2) role column ki migration
+// (sql-agents-role.sql) lagne se pehle ka fallback, taake asal
+// Partner (Dilshad, partner record) ko galti se "Agent" na dikhe.
+// Migration ke baad fallback hataya ja sakta hai.
+let roleWord = 'Agent';
+function isPartnerRecord(a) {
+  if (!a) return false;
+  if (String(a.role || '').trim().toLowerCase() === 'partner') return true;
+  return false;
+}
+// FEE (malik ka faisla 2026-12-04): Partner 3%, Agent 2% —
+// 10% service fee ki taqseem se. Master ne is record par koi
+// aur rate set kiya ho (partner_fee_percent > 0) to wohi
+// lagta hai. Fee ab is page par NAZAR ayegi (rate + kamai) —
+// 21 Nov wala "fee chhupi rahegi" usool khatam ho gaya hai.
+function feePercentFor(a) {
+  const saved = Number(a && a.partner_fee_percent) || 0;
+  if (saved > 0) return saved;
+  return isPartnerRecord(a) ? 3 : 2;
+}
+function applyRole(a) {
+  roleWord = isPartnerRecord(a) ? 'Partner' : 'Agent';
+  document.title = 'Boz Safar — ' + roleWord + ' Page';
+  const tag = $('tagLine'); if (tag) tag.textContent = roleWord + ' Page — Apni ID, Apna Record';
+  const lt = $('loginTitle'); if (lt) lt.textContent = roleWord + ' Login';
+  const ln = $('loginNote'); if (ln) ln.textContent = 'Apna wohi mobile number likhein jo Master ke record mein darj hai — aap ki ' + roleWord + ' ID khul jayegi.';
+  const fr = $('ftRoleLabel'); if (fr) fr.textContent = roleWord;
+}
+
+// Footer mein agent ka apna number — malik ke number ke saath
+// (owner ka hukm 2026-11-16: har agent ke page par do number chalenge)
+function setFooterAgent(mobile) {
+  const m = (mobile || '').trim();
+  const part = $('ftAgentPart');
+  if (!part) return;
+  if (m) { $('ftAgentNum').textContent = m; part.style.display = ''; }
+  else { part.style.display = 'none'; }
+}
+
+// --- Elaan (Master ke elanaat) — P+D apps wala hi rasta
+// (backend.dart _pullAnnouncements): pehle zone/audience wala
+// select (migration sql-announcements-zone-audience lagi ho to),
+// warna purana v129 select (id/title/body/created_at). Sirf woh
+// elanaat jo sab ke liye hon (audience 'all'/khaali) ya agents ke
+// liye hon ('agent'). Table ya parhai ki ijazat na mile to card
+// khamoshi se chhupa rehta hai — page kabhi rukta nahi.
+async function loadAnnouncements() {
+  const card = $('elaanCard');
+  try {
+    let rows = null;
+    try {
+      rows = await restGet('/announcements?select=id,title,body,zone,audience,created_at&order=created_at.desc&limit=20');
+    } catch (e1) {
+      rows = await restGet('/announcements?select=id,title,body,created_at&order=created_at.desc&limit=20');
+    }
+    if (!Array.isArray(rows) || !rows.length) { card.classList.add('hidden'); return; }
+    const mine = rows.filter(r => {
+      if (!r) return false;
+      const aud = String(r.audience == null ? 'all' : r.audience).trim().toLowerCase();
+      return aud === 'all' || aud === '' || aud === 'agent';
+    }).slice(0, 5);
+    if (!mine.length) { card.classList.add('hidden'); return; }
+    $('elaanList').innerHTML = mine.map(r => {
+      const t = String(r.title || '').trim() || 'Boz Safar ka elaan';
+      let dt = '';
+      if (r.created_at) {
+        const d = new Date(r.created_at);
+        if (!isNaN(d.getTime())) {
+          try {
+            dt = new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', year: 'numeric'
+            }).format(d);
+          } catch (e) { dt = ''; }
+        }
+      }
+      return '<div class="elaan-row"><div class="elaan-t">' + esc(t) + '</div>'
+        + (r.body ? '<div class="elaan-b">' + esc(r.body) + '</div>' : '')
+        + (dt ? '<div class="elaan-d">' + esc(dt) + '</div>' : '')
+        + '</div>';
+    }).join('');
+    card.classList.remove('hidden');
+  } catch (e) {
+    card.classList.add('hidden');
+  }
+}
+
+// --- Profile
+async function renderProfile() {
+  showScreen('scr-profile');
+  // Taaza record (session wale Bearer se) — Master ne haalat badli
+  // ho (band/archive) to wohi asal hai.
+  if (currentAgent && currentAgent.code) {
+    try {
+      const fresh = await fetchAgentByCode(currentAgent.code);
+      if (fresh) currentAgent = fresh;
+    } catch (e) {}
+  }
+  const a = currentAgent;
+  if (!a) { showScreen('scr-login'); return; }
+  applyRole(a);
+  if (a.archived) {
+    clearSession();
+    showScreen('scr-login');
+    showErr('errLogin', 'Ye ID mojood nahi hai — Master se rabta karein.');
+    return;
+  }
+  // link_agent ki khamosh retry (app har data load par karti hai)
+  if (session && (!a.email || a.email === session.email)) { linkAgent(a.id); }
+
+  if(!($('pfAvatar').querySelector('img'))) $('pfAvatar').textContent = a.name ? a.name.charAt(0).toUpperCase() : '?';
+  $('pfName').textContent = a.name || '—';
+  $('pfCode').textContent = a.code;
+  $('pfStatus').innerHTML = a.active
+    ? '<span class="badge active">ACTIVE</span>'
+    : '<span class="badge band">BAND</span>';
+  $('pfCity').textContent = a.city || '—';
+  $('pfMobile').textContent = a.mobile || '—';
+  $('pfEmail').textContent = a.email || (session ? session.email : '—');
+  $('bandBar').style.display = a.active ? 'none' : 'block';
+  setFooterAgent(a.mobile);
+
+  // Do link — alag label ke saath
+  $('myPageUrl').textContent = myPageUrl(a.code);
+  $('drvLinkUrl').textContent = driverLinkFor(a.code);
+
+  // Password card ki haalat
+  let pwSet = false;
+  try { pwSet = localStorage.getItem('boz_agent_pw_set_' + a.code) === '1'; } catch (e) {}
+  $('pwForm').classList.toggle('hidden', pwSet);
+  $('pwDone').classList.toggle('hidden', !pwSet);
+  $('btnSkipPw').style.display = pwSet ? 'none' : '';
+  $('pwTitle').textContent = pwSet ? 'Password Badlein' : 'Apna Password Lagayein';
+
+  // Drivers — sirf ACTIVE agent ka data (band par bilkul nahi)
+  if (!a.active) {
+    $('driversCard').classList.add('hidden');
+    $('baqiCard').classList.add('hidden');
+    $('addDriverCard').classList.add('hidden');
+    $('rehnumaiCard').classList.add('hidden');
+    $('elaanCard').classList.add('hidden');
+    return;
+  }
+  $('driversCard').classList.remove('hidden');
+  $('baqiCard').classList.remove('hidden');
+  $('addDriverCard').classList.remove('hidden');
+  $('rehnumaiCard').classList.remove('hidden');
+  loadAnnouncements();
+  $('drvList').innerHTML = '<p class="note">Load ho raha hai…</p>';
+  try {
+    const res = await fetchAgentDrivers(a.code);
+    const drivers = res.drivers;
+    let totalRides = 0;
+    drivers.forEach(d => { totalRides += d.rides; });
+    $('stDrivers').textContent = drivers.length;
+    $('stRides').textContent = totalRides;
+    $('stTodayRides').textContent = res.todayRides;
+    $('stTodayFare').textContent = 'Rs ' + res.todayFare;
+    $('stWeekRides').textContent = res.weekRides;
+    $('stWeekFare').textContent = 'Rs ' + res.weekFare;
+    // Meri Kamai (2026-12-04): apni fee % aur us se bani kul
+    // kamai — kul kiraya (fare + waiting) par feePercentFor(a)।
+    const myFeePct = feePercentFor(a);
+    $('stFeePct').textContent = myFeePct + '%';
+    $('stFeeAmt').textContent = 'Rs ' + Math.round((res.totalFare || 0) * myFeePct / 100);
+    // Is Mahine Ki Fee (2026-12-04): is mahine ki rides, kul
+    // kiraya aur us par bani fee. Payout ki haalat is page par
+    // NAHI dikhti — us ka asal record Master ke paas hai aur
+    // panel ke access se woh table parhi nahi ja sakti, is liye
+    // jaali status lagane ke bajaye sirf hisaab dikhaya hai.
+    $('stMonthRides').textContent = res.monthRides || 0;
+    $('stMonthFare').textContent = 'Rs ' + (res.monthFare || 0);
+    $('stMonthFee').textContent = 'Rs ' + Math.round((res.monthFare || 0) * myFeePct / 100);
+    if (!drivers.length) {
+      $('drvList').innerHTML = '<p class="note">Abhi tak aap ka koi driver nahi — upar wala <b>Drivers Ko Bhejne Wala Link</b> bhej kar driver shamil karein.</p>';
+      $('baqiList').innerHTML = '<p class="note">Sab tayyar hai — koi kaam baqi nahi.</p>';
+      return;
+    }
+    // E-2 AUDIT FIX (2026-12-05): Partner-wale ikhtiyarat
+    // (driver band/active + ID repair ke buttons) ab code-list
+    // ki bajaye record ke role par hain — doosra Partner bane
+    // to use bhi yehi ikhtiyarat milenge. (Server RPCs ki apni
+    // shartein filhal waisi hi hain.)
+    const isPartner = isPartnerRecord(a);
+    // NOTE (owner ka hukm 2026-11-21): Amanat/deposit SIRF Master
+    // app ka kaam hai — is liye v3 mein is page se deposit ki
+    // parhai (partner_driver_deposits wali "Amanat Jama" line)
+    // aur darj karna (partner_record_deposit wala button) dono
+    // HATA diye gaye hain. Neeche driver card mein koi deposit
+    // hissa nahi hai.
+    $('drvList').innerHTML = drivers.map(d => {
+      const meta = [d.vehicle, d.plate].filter(x => x).join(' · ');
+      const status = (d.active
+        ? '<span class="st-ok">✓ ID Active hai</span>'
+        : '<span class="st-wait">⏳ ID Active nahi hai</span>')
+        + ' · ' + (d.online ? '<span class="onl">● Online</span>' : '<span class="offl">● Offline</span>');
+      const chips = '<div style="margin-top:5px;">'
+        + docChip('CNIC', d.cnicStatus) + docChip('Gaari', d.gaariStatus) + docChip('Licence', d.licenceStatus)
+        + '</div>';
+      const wa = waNumber(d.mobile);
+      const contact = d.mobile
+        ? '<div class="contact"><a class="cbtn" href="tel:' + (wa ? '+' + wa : normMobile(d.mobile)) + '">📞 Call Karein</a>'
+          + (wa ? '<a class="cbtn wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : '')
+          + '</div>'
+        : '';
+      // v2026-11-16: SIRF Partner ko apne driver ki ID band / wapas
+      // active karne ka button (backend RPC bhi sirf Partner code
+      // par chalta hai). Wapas Active sirf us driver ka jis ke CNIC
+      // aur Gaari ki tasdeeq mukammal hai (Master wala usool).
+      const canToggle = isPartner
+        && (d.active || (d.cnicStatus === 'verified' && d.gaariStatus === 'verified'));
+      const btns = [];
+      if (canToggle) btns.push('<button class="btn-line btn-small drv-toggle" data-did="' + esc(d.id) + '" data-act="' + (d.active ? '0' : '1') + '">' + (d.active ? '🚫 ID Band Karein' : '✅ ID Wapas Active Karein') + '</button>');
+      if (isPartner) btns.push('<button class="btn-line btn-small drv-repair" data-did="' + esc(d.id) + '">🛠 ID Repair Karein</button>');
+      const actions = btns.length ? '<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;">' + btns.join('') + '</div>' : '';
+      return '<div class="drv">'
+        + '<div class="dn">' + (d.active ? '✓ ' : '⏳ ') + esc(d.name || 'Naam nahi') + '</div>'
+        + (meta ? '<div class="dm">' + esc(meta) + '</div>' : '')
+        + '<div class="ds">' + status + '</div>'
+        + chips
+        + '<div class="dm">Mukammal rides: ' + d.rides + '</div>'
+        + '<div class="dm">Is driver ka kul kiraya: Rs ' + d.fare + ' — is se meri fee (' + myFeePct + '%): Rs ' + Math.round(d.fare * myFeePct / 100) + '</div>'
+        + contact
+        + actions
+        + '</div>';
+    }).join('');
+    // --- Baqi Kaam: jis driver ka koi kagaz reh gaya ho, us ke
+    // naam ke saath saaf line (sirf kagaz — deposit Master ka
+    // kaam hai, owner ka hukm 2026-11-21). Har driver ke block
+    // ke saath WhatsApp reminder ka button (2026-12-04): tayyar
+    // message mein wohi kagaz likhe hote hain jo baqi hain.
+    const baqiRows = [];
+    drivers.forEach(d => {
+      const items = pendingItems(d);
+      if (!items.length) return;
+      const wa = waNumber(d.mobile);
+      let reminder = '';
+      if (wa) {
+        const msg = 'Assalam-o-Alaikum ' + (d.name || '') + ', Boz Safar mein aap ke ye kagaz baqi hain: '
+          + items.join('; ')
+          + '. Meherbani karke ye jald mukammal kar dein taake aap ki ID active rahe. — '
+          + (a.name || '') + ' (Boz Safar ' + roleWord + ' ' + a.code + ')';
+        reminder = '<div class="contact"><a class="cbtn wa" href="https://wa.me/' + wa + '?text='
+          + encodeURIComponent(msg) + '" target="_blank" rel="noopener">💬 WhatsApp Par Yaad Dilayein</a></div>';
+      }
+      baqiRows.push('<div class="baqi-row"><b>' + esc(d.name || 'Naam nahi') + '</b>'
+        + items.map(it => '<div>• ' + esc(it) + '</div>').join('')
+        + reminder + '</div>');
+    });
+    $('baqiList').innerHTML = baqiRows.length
+      ? baqiRows.join('')
+      : '<p class="note">Sab tayyar hai — koi kaam baqi nahi.</p>';
+  } catch (e) {
+    $('drvList').innerHTML = '<p class="note">Drivers ki list abhi load nahi ho saki — thodi dair baad page dobara kholein.</p>';
+    $('baqiList').innerHTML = '<p class="note">Baqi kaam ki list abhi load nahi ho saki.</p>';
+  }
+}
+
+// --- Partner: apne driver ki ID band / wapas active (sirf Partner)
+// Backend RPC partner_set_driver_active bhi sirf Partner code
+// (partner record) par chalta hai aur sirf usi ke drivers par.
+$('drvList').addEventListener('click', async (ev) => {
+  const t = ev.target;
+  const btn = t.closest ? (t.closest('.drv-toggle') || t.closest('.drv-repair')) : null;
+  if (!btn || !currentAgent || !session) return;
+  const did = btn.getAttribute('data-did');
+  // (Deposit darj karne wala drv-dep button/handler v3 mein hata
+  // diya gaya hai — Amanat sirf Master app se darj hoti hai,
+  // owner ka hukm 2026-11-21.)
+  // --- Partner: driver ki ID repair (login link taza)
+  if (btn.classList.contains('drv-repair')) {
+    if (!confirm('Is driver ki ID repair karein? Is ke baad driver ko app mein dobara apne Gmail code se login karna hoga.')) return;
+    btn.disabled = true;
+    try {
+      const ok = await rpc('partner_repair_driver_id', { p_agent_id: currentAgent.id, p_driver_id: did });
+      if (ok === true) { alert('ID repair ho gayi — driver ab app mein dobara Gmail code se login karke apni ID khol sakta hai.'); }
+      else { alert('Repair nahi ho saki — ye aap ka driver nahi hai.'); }
+    } catch (e) { alert('Server se rabta nahi ho saka — dobara koshish karein.'); }
+    btn.disabled = false;
+    return;
+  }
+  const act = btn.getAttribute('data-act') === '1';
+  if (!act && !confirm('Is driver ki ID band karein? Band driver online nahi ho sakega.')) return;
+  if (act && !confirm('Is driver ki ID wapas active karein?')) return;
+  btn.disabled = true;
+  try {
+    const ok = await rpc('partner_set_driver_active', { p_agent_id: currentAgent.id, p_driver_id: did, p_active: act });
+    if (ok === true) { await renderProfile(); }
+    else { alert('Ye tabdeeli nahi ho saki — ye aap ka driver nahi hai, ya us ki tasdeeq mukammal nahi.'); btn.disabled = false; }
+  } catch (e) { alert('Server se rabta nahi ho saka — dobara koshish karein.'); btn.disabled = false; }
+});
+
+// --- Password lagana / badalna
+$('btnSetPw').addEventListener('click', async () => {
+  hideErr('errPwSet'); hideOk('okPwSet');
+  const p1 = $('inNewPw').value;
+  const p2 = $('inNewPw2').value;
+  if (p1.length < 6) { showErr('errPwSet', 'Password kam az kam 6 haroof ka rakhein.'); return; }
+  if (p1 !== p2) { showErr('errPwSet', 'Dono password ek jaise nahi hain — dobara likhein.'); return; }
+  const btn = $('btnSetPw');
+  setBusy(btn, true);
+  let ok = false;
+  try { ok = await updateAuthPassword(p1); } catch (e) { ok = false; }
+  setBusy(btn, false);
+  if (!ok) { showErr('errPwSet', 'Password nahi lag saka — dobara koshish karein.'); return; }
+  if (currentAgent) {
+    try { localStorage.setItem('boz_agent_pw_set_' + currentAgent.code, '1'); } catch (e) {}
+  }
+  $('inNewPw').value = ''; $('inNewPw2').value = '';
+  $('pwForm').classList.add('hidden');
+  $('pwDone').classList.remove('hidden');
+  showOk('okPwSet', 'Password lag gaya ✓ — agli dafa sirf password se login ho jayega.');
+  $('pwCard').appendChild($('okPwSet'));
+});
+$('btnSkipPw').addEventListener('click', () => {
+  // Is dafa ke liye band — nishan nahi lagta, is liye agle taza
+  // dakhlay par peshkash phir ayegi (app wala usool).
+  $('pwCard').classList.add('hidden');
+});
+$('btnChangePw').addEventListener('click', () => {
+  $('pwForm').classList.remove('hidden');
+  $('pwDone').classList.add('hidden');
+  $('btnSkipPw').style.display = 'none';
+  $('pwTitle').textContent = 'Password Badlein';
+});
+
+// --- Copy buttons + WhatsApp
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = $(btn.dataset.copy).textContent.trim();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    if (ok) { showOk('okCopy', 'Link copy ho gaya ✓'); setTimeout(() => hideOk('okCopy'), 2500); }
+  });
+});
+$('btnWaShare').addEventListener('click', () => {
+  if (!currentAgent) return;
+  const link = driverLinkFor(currentAgent.code);
+  const text = 'Assalam-o-Alaikum! Boz Safar mein driver banne ke liye is link se app download karein aur register karein — mera ' + roleWord.toLowerCase() + ' code (' + currentAgent.code + ') khud bhara milega: ' + link;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+});
+
+// --- Naya Driver Register (2026-12-05, Boz ka hukm)
+// Driver app ke registration wizard wala hi form — 9 marhalay:
+// 1 Mobile, 2 Gmail (plain field — OTP yahan NAHI; driver app
+// mein login karke record claim karega), 3 Zaati Maloomat,
+// 4 Kaghazat (CNIC front/back + licence; LIVE SELFIE web par
+// nahi ho sakti — woh driver app mein karega), 5 Gaari,
+// 6 Gaari ki Tasaveer, 7 Password (info only — password driver
+// ke apne phone par banta hai, device-local hai), 8 Jaiza,
+// 9 Sharait. Tasaveer pehle 'driver-docs' bucket mein
+// partner-registrations/<mera code>/<driver mobile>/ par jati
+// hain (uploadAgentPhoto wala hi rasta), phir record
+// partner_register_driver RPC se banta hai — agent_code hamesha
+// server par MERI apni ID se lagta hai.
+const REG_STEP_TITLES = ['Mobile Number', 'Driver Ka Gmail', 'Zaati Maloomat', 'Kaghazat', 'Gaari Ki Tafseel', 'Gaari Ki Tasaveer', 'Password', 'Jaiza', 'Sharait'];
+const REG_ZONES = ['Karachi', 'Hyderabad', 'Sukkur', 'Larkana', 'Nawabshah', 'Mirpurkhas', 'Lahore', 'Faisalabad', 'Rawalpindi', 'Islamabad', 'Multan', 'Gujranwala', 'Sialkot', 'Bahawalpur', 'Sargodha', 'Peshawar', 'Mardan', 'Abbottabad', 'Quetta', 'Gwadar', 'Doosra Sheher'];
+let regStep = 1;
+
+(function initRegForm() {
+  const z = $('rgZone');
+  z.innerHTML = '<option value="">— Sheher chunein —</option>'
+    + REG_ZONES.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+  const s = $('rgSeating');
+  let sh = '<option value="">— Chunein —</option>';
+  for (let n = 1; n <= 20; n++) sh += '<option value="' + n + '">' + n + '</option>';
+  s.innerHTML = sh;
+})();
+function regLicHas() { return $('rgLicHas').checked; }
+$('rgLicHas').addEventListener('change', () => $('rgLicArea').classList.toggle('hidden', !regLicHas()));
+$('rgLicNone').addEventListener('change', () => $('rgLicArea').classList.toggle('hidden', !regLicHas()));
+$('rgOwnership').addEventListener('change', () => {
+  const v = $('rgOwnership').value;
+  $('rgVehOwnerWrap').classList.toggle('hidden', !(v && v !== 'Self'));
+});
+// Khasoosiyat (AC / Saman ki jagah) wala hissa 2026-12-05 ko
+// is form se mukammal khatam ho gaya hai (Boz ka hukm — har
+// gaari par saada form); vehicle_features hamesha khaali
+// jata hai।
+function showRegStep(n) {
+  regStep = n;
+  for (let i = 1; i <= 9; i++) {
+    $('rgStep' + i).classList.toggle('hidden', i !== n);
+  }
+  $('rgStepTitle').textContent = 'Marhala ' + n + ' / 9 — ' + REG_STEP_TITLES[n - 1];
+  $('rgProgFill').style.width = Math.round(n / 9 * 100) + '%';
+  $('btnRgBack').classList.toggle('hidden', n === 1);
+  $('btnRgNext').classList.toggle('hidden', n === 9);
+  $('btnRgSubmit').classList.toggle('hidden', n !== 9);
+  hideErr('errReg');
+  if (n === 8) buildRegReview();
+  window.scrollTo(0, 0);
+}
+function regFile(id) {
+  const el = $(id);
+  return (el && el.files && el.files.length) ? el.files[0] : null;
+}
+async function validateRegStep(n) {
+  if (n === 1) {
+    const d = normMobile($('rgMobile').value);
+    if (!(d.length === 11 && d.indexOf('03') === 0)) return 'Driver ka sahi mobile number likhein (03xx xxxxxxx — 11 digits).';
+    return '';
+  }
+  if (n === 2) {
+    const e = $('rgEmail').value.trim().toLowerCase();
+    if (!(e.length >= 5 && e.includes('@') && e.split('@').pop().includes('.'))) return 'Driver ka sahi Gmail likhein — record isi se claim hoga.';
+    return '';
+  }
+  if (n === 3) {
+    if ($('rgName').value.trim().length < 3) return 'Driver ka poora naam likhein.';
+    if ($('rgFather').value.trim().length < 3) return 'Walid ka naam likhein — CNIC tasdeeq ke liye lazmi hai.';
+    const cd = $('rgCnic').value.replace(/[^0-9]/g, '');
+    if (cd.length !== 13) return 'CNIC number 13 digits ka likhein.';
+    if (!$('rgDob').value) return 'Date of birth chunein.';
+    if (!$('rgZone').value) return 'Sheher (zone) chunein.';
+    if ($('rgAddress').value.trim().length < 8) return 'Mukammal pata likhein.';
+    const emN = $('rgEmName').value.trim();
+    const emM = normMobile($('rgEmMobile').value);
+    if ((emN || emM) && !(emM.length === 11 && emM.indexOf('03') === 0)) return 'Emergency contact ka sahi mobile number likhein, ya dono khane khaali chhor dein.';
+    // CNIC ki dohrai ki pehli jaanch (app wala cnic_taken rasta) —
+    // asal rok server RPC mein bhi hai; check na ho sake to aage
+    // barh jayein, jhooti rok nahi banti.
+    try {
+      const taken = await rpc('cnic_taken', { p_cnic_digits: cd, p_own_driver_id: '' });
+      if (taken === true) return 'Ye CNIC pehle se kisi driver ID par darj hai — doosri ID nahi ban sakti.';
+    } catch (e) {}
+    return '';
+  }
+  if (n === 4) {
+    if (!regFile('rgCnicFront')) return 'CNIC ki samne wali tasveer lagayein.';
+    if (!regFile('rgCnicBack')) return 'CNIC ki peeche wali tasveer lagayein.';
+    if (regLicHas()) {
+      if (!$('rgLicNumber').value.trim()) return 'Licence number likhein.';
+      if (!$('rgLicIssue').value) return 'Licence ki issue date chunein.';
+      if (!$('rgLicExpiry').value) return 'Licence ki expiry date chunein.';
+      if (!regFile('rgLicFront')) return 'Licence ki samne wali tasveer lagayein.';
+      if (!regFile('rgLicBack')) return 'Licence ki peeche wali tasveer lagayein.';
+      if (!regFile('rgLicSelfie')) return 'Driver ki licence pakre hue tasveer lagayein.';
+    }
+    return '';
+  }
+  if (n === 5) {
+    if (!$('rgVehicle').value) return 'Gaari ki qisam chunein.';
+    if (!$('rgBrand').value.trim()) return 'Gaari ka brand/company likhein.';
+    if (!$('rgModel').value.trim()) return 'Gaari ka model likhein.';
+    const y = $('rgYear').value.trim();
+    if (!/^[0-9]{4}$/.test(y)) return 'Gaari ka saal (year) likhein — masalan 2021.';
+    if (!$('rgColor').value.trim()) return 'Gaari ka rang likhein.';
+    if (!$('rgPlate').value.trim()) return 'Gaari ka number plate likhein.';
+    if (!$('rgSeating').value) return 'Seating capacity chunein.';
+    const ow = $('rgOwnership').value;
+    if (!ow) return 'Gaari kis ki hai — ye chunein.';
+    if (ow !== 'Self' && $('rgVehOwner').value.trim().length < 3) return 'Gaari ke maalik ka naam likhein.';
+    // Plate ki dohrai ki pehli jaanch (app wala plate_taken rasta).
+    try {
+      const taken = await rpc('plate_taken', { p_plate: $('rgPlate').value.trim(), p_own_driver_id: '' });
+      if (taken === true) return 'Ye number plate pehle se kisi driver ID par darj hai.';
+    } catch (e) {}
+    return '';
+  }
+  if (n === 6) {
+    if (!regFile('rgRegFront')) return 'Gaari ki registration book ki samne wali tasveer lagayein.';
+    if (!regFile('rgProfilePhoto')) return 'Driver ki aam photo lagayein.';
+    return '';
+  }
+  return '';
+}
+function regReviewRow(k, v) {
+  return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v || '—') + '</span></div>';
+}
+function buildRegReview() {
+  const lic = regLicHas()
+    ? ('Hai — ' + $('rgLicNumber').value.trim() + ' (expiry ' + $('rgLicExpiry').value + ')')
+    : 'Nahi hai';
+  const docs = [
+    ['CNIC samne', regFile('rgCnicFront')], ['CNIC peeche', regFile('rgCnicBack')],
+    ['Registration book samne', regFile('rgRegFront')], ['Registration book peeche', regFile('rgRegBack')],
+    ['Gaari ki tasveer', regFile('rgVehiclePhoto')], ['Driver ki photo', regFile('rgProfilePhoto')]
+  ];
+  if (regLicHas()) {
+    docs.splice(2, 0, ['Licence samne', regFile('rgLicFront')], ['Licence peeche', regFile('rgLicBack')], ['Licence pakre tasveer', regFile('rgLicSelfie')]);
+  }
+  $('rgReview').innerHTML =
+    regReviewRow('Mobile', normMobile($('rgMobile').value))
+    + regReviewRow('Gmail', $('rgEmail').value.trim().toLowerCase())
+    + regReviewRow('Naam', $('rgName').value.trim())
+    + regReviewRow('Walid ka naam', $('rgFather').value.trim())
+    + regReviewRow('CNIC', $('rgCnic').value.trim())
+    + regReviewRow('Date of birth', $('rgDob').value)
+    + regReviewRow('Sheher', $('rgZone').value)
+    + regReviewRow('Pata', $('rgAddress').value.trim())
+    + regReviewRow('Emergency', [$('rgEmName').value.trim(), normMobile($('rgEmMobile').value)].filter(x => x).join(' · '))
+    + regReviewRow('Licence', lic)
+    + regReviewRow('Gaari', [$('rgVehicle').value, $('rgBrand').value.trim(), $('rgModel').value.trim(), $('rgYear').value.trim(), $('rgColor').value.trim()].filter(x => x).join(' · '))
+    + regReviewRow('Number plate', $('rgPlate').value.trim())
+    + regReviewRow('Seating', $('rgSeating').value)
+    + regReviewRow('Malikiyat', $('rgOwnership').value + ($('rgOwnership').value !== 'Self' && $('rgOwnership').value ? ' — ' + $('rgVehOwner').value.trim() : ''))
+
+    + regReviewRow('Tasaveer', docs.map(d => d[0] + ': ' + (d[1] ? '✓ lagi' : 'nahi')).join(' · '))
+    + regReviewRow('Mere code se judega', currentAgent ? currentAgent.code : '—')
+    + regReviewRow('Live selfie', 'Baad mein — driver app mein khud karega');
+}
+$('btnRgNext').addEventListener('click', async () => {
+  hideErr('errReg'); hideOk('okReg');
+  if (!currentAgent) { showErr('errReg', 'Pehle login karein.'); return; }
+  const btn = $('btnRgNext');
+  setBusy(btn, true, 'Jaanch ho rahi hai…');
+  const err = await validateRegStep(regStep);
+  setBusy(btn, false);
+  if (err) { showErr('errReg', err); return; }
+  if (regStep < 9) showRegStep(regStep + 1);
+});
+$('btnRgBack').addEventListener('click', () => {
+  hideErr('errReg');
+  if (regStep > 1) showRegStep(regStep - 1);
+});
+// Ek kagaz ki tasveer bucket mein — uploadAgentPhoto wala hi
+// rasta (POST /storage/v1/object/driver-docs/<path>, session
+// bearer, x-upsert). Path: partner-registrations/<mera code>/
+// <driver mobile>/<kind>.<ext>
+async function uploadRegDoc(file, kind, mobileDigits) {
+  if (!file) return '';
+  await ensureSession();
+  let ext = (file.name || '').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!ext || ext.length > 5) ext = 'jpg';
+  const path = 'partner-registrations/' + normCode(currentAgent.code) + '/' + mobileDigits + '/' + kind + '.' + ext;
+  const r = await fetch(SUPABASE_URL + '/storage/v1/object/driver-docs/' + path, {
+    method: 'POST',
+    headers: {
+      'apikey': ANON_KEY,
+      'Authorization': 'Bearer ' + bearer(),
+      'Content-Type': file.type || 'image/jpeg',
+      'x-upsert': 'true'
+    },
+    body: file
+  });
+  if (!r.ok) throw new Error('Ek tasveer upload nahi ho saki (' + kind + ') — internet check karke dobara koshish karein. Driver abhi darj NAHI hua.');
+  return path;
+}
+// partner_register_driver ki khaas call — server ka asal
+// paigham (masalan "Ye CNIC pehle se darj hai") user ko
+// dikhana hai, is liye aam rpc() helper (jo sirf status deta
+// hai) ki jagah ye wali call hai.
+async function rpcRegisterDriver(payload) {
+  await ensureSession();
+  const r = await fetch(REST + '/rpc/partner_register_driver', {
+    method: 'POST',
+    headers: {
+      'apikey': ANON_KEY,
+      'Authorization': 'Bearer ' + bearer(),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ p_payload: payload })
+  });
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    const msg = (j && (j.message || j.details)) ? String(j.message || j.details) : '';
+    throw new Error(msg || 'Server se jawab nahi aya — dobara koshish karein.');
+  }
+  return j;
+}
+function resetRegForm() {
+  ['rgMobile', 'rgEmail', 'rgName', 'rgFather', 'rgCnic', 'rgDob', 'rgAddress', 'rgEmName', 'rgEmMobile',
+   'rgLicNumber', 'rgLicIssue', 'rgLicExpiry', 'rgBrand', 'rgModel', 'rgYear', 'rgColor', 'rgPlate',
+   'rgVehOwner'].forEach(id => { $(id).value = ''; });
+  $('rgZone').value = '';
+  $('rgVehicle').value = '';
+  $('rgSeating').value = '';
+  $('rgOwnership').value = '';
+  $('rgVehOwnerWrap').classList.add('hidden');
+  $('rgLicNone').checked = true;
+  $('rgLicArea').classList.add('hidden');
+  $('rgTerms').checked = false;
+  $('rgAmanat').checked = false;
+  ['rgCnicFront', 'rgCnicBack', 'rgLicFront', 'rgLicBack', 'rgLicSelfie', 'rgRegFront', 'rgRegBack',
+   'rgVehiclePhoto', 'rgProfilePhoto'].forEach(id => { $(id).value = ''; });
+  showRegStep(1);
+}
+$('btnRgSubmit').addEventListener('click', async () => {
+  hideErr('errReg'); hideOk('okReg');
+  if (!currentAgent || !session) { showErr('errReg', 'Pehle login karein.'); return; }
+  if (!$('rgTerms').checked || !$('rgAmanat').checked) {
+    showErr('errReg', 'Dono tasdeeqein lazmi hain — Sharait aur Amanat wale dono khano par nishan lagayein.');
+    return;
+  }
+  // Aakhri jaanch: tamam marhalay ek saath (koi khana peeche
+  // badal gaya ho to yahin pakra jaye).
+  for (let n = 1; n <= 6; n++) {
+    const err = await validateRegStep(n);
+    if (err) { showRegStep(n); showErr('errReg', err); return; }
+  }
+  const btn = $('btnRgSubmit');
+  setBusy(btn, true, 'Tasaveer ja rahi hain…');
+  const mobile = normMobile($('rgMobile').value);
+  try {
+    const lic = regLicHas();
+    const paths = {};
+    paths.cnic_front_path = await uploadRegDoc(regFile('rgCnicFront'), 'cnic_front', mobile);
+    paths.cnic_back_path = await uploadRegDoc(regFile('rgCnicBack'), 'cnic_back', mobile);
+    if (lic) {
+      paths.licence_front_path = await uploadRegDoc(regFile('rgLicFront'), 'licence_front', mobile);
+      paths.licence_back_path = await uploadRegDoc(regFile('rgLicBack'), 'licence_back', mobile);
+      paths.licence_selfie_path = await uploadRegDoc(regFile('rgLicSelfie'), 'licence_selfie', mobile);
+      paths.licence_photo_path = paths.licence_front_path;
+    }
+    paths.reg_front_path = await uploadRegDoc(regFile('rgRegFront'), 'reg_front', mobile);
+    paths.reg_back_path = await uploadRegDoc(regFile('rgRegBack'), 'reg_back', mobile);
+    paths.vehicle_photo_path = await uploadRegDoc(regFile('rgVehiclePhoto'), 'vehicle', mobile);
+    // Fitness/Insurance/Character ke path NAHI bheje jate —
+    // RPC un keys ko coalesce->nullif se NULL kar deta hai
+    // (kagaz baad mein driver app se lagte hain)।
+    paths.profile_photo_path = await uploadRegDoc(regFile('rgProfilePhoto'), 'profile', mobile);
+
+    setBusy(btn, true, 'Record ban raha hai…');
+    const payload = Object.assign({
+      name: $('rgName').value.trim(),
+      mobile: mobile,
+      email: $('rgEmail').value.trim().toLowerCase(),
+      father_name: $('rgFather').value.trim(),
+      cnic_number: $('rgCnic').value.replace(/[^0-9]/g, ''),
+      dob: $('rgDob').value,
+      zone: $('rgZone').value,
+      full_address: $('rgAddress').value.trim(),
+      emergency_name: $('rgEmName').value.trim(),
+      emergency_mobile: normMobile($('rgEmMobile').value),
+      licence_status: lic ? 'has' : 'none',
+      licence_number: lic ? $('rgLicNumber').value.trim() : '',
+      licence_issue_date: lic ? $('rgLicIssue').value : '',
+      licence_expiry_date: lic ? $('rgLicExpiry').value : '',
+      vehicle: $('rgVehicle').value,
+      vehicle_brand: $('rgBrand').value.trim(),
+      vehicle_model: $('rgModel').value.trim(),
+      vehicle_year: $('rgYear').value.trim(),
+      vehicle_color: $('rgColor').value.trim(),
+      plate: $('rgPlate').value.trim(),
+      seating_capacity: $('rgSeating').value,
+      vehicle_ownership: $('rgOwnership').value,
+      vehicle_owner_name: $('rgOwnership').value !== 'Self' ? $('rgVehOwner').value.trim() : '',
+      vehicle_features: '',
+      terms_accepted: true
+    }, paths);
+    const newId = await rpcRegisterDriver(payload);
+    setBusy(btn, false);
+    const drvName = $('rgName').value.trim();
+    resetRegForm();
+    // List refresh — naya driver agent_code ki wajah se khud
+    // "Mere Drivers" mein aa jayega; kamyabi ka paigham refresh
+    // ke BAAD dikhayein taake woh mit na jaye.
+    try { await renderProfile(); } catch (e) {}
+    showRegStep(1);
+    showOk('okReg', '✓ Driver darj ho gaya — ' + drvName + ' (ID: ' + String(newId || '') + '). Driver apni Driver app mein login karke live selfie mukammal karega, phir Master tasdeeq karke ID active karega. Naya driver neeche Mere Drivers mein aa gaya hai.');
+  } catch (e) {
+    setBusy(btn, false);
+    showErr('errReg', (e && e.message) ? e.message : 'Registration nahi ho saki — dobara koshish karein.');
+  }
+});
+
+// --- Logout
+$('btnLogout').addEventListener('click', () => {
+  clearSession();
+  pendingAgent = null;
+  showScreen('scr-login');
+});
+
+// --- Shuruaat: session ho to seedha profile, warna login
+(async function init() {
+  try {
+    const qs = new URLSearchParams(location.search);
+    urlCode = normCode(qs.get('code') || '');
+  } catch (e) { urlCode = ''; }
+
+  const saved = loadSession();
+  if (saved && saved.access_token) {
+    session = saved;
+    const alive = await ensureSession();
+    if (alive) {
+      let code = '';
+      try { code = localStorage.getItem(LS_CODE) || urlCode; } catch (e) { code = urlCode; }
+      if (code) {
+        try {
+          const a = await fetchAgentByCode(code);
+          if (a && !a.archived) {
+            currentAgent = a;
+            await renderProfile();
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+    clearSession();
+  }
+
+  // ?code= wala link ho to bata dein ye page kis ke liye hai
+  if (urlCode) {
+    try {
+      const a = await fetchAgentByCode(urlCode);
+      if (a && !a.archived) {
+        applyRole(a);
+        setFooterAgent(a.mobile);
+        const hint = $('linkHint');
+        hint.textContent = 'Ye page ' + roleWord + ' ' + (a.name || '') + ' (' + a.code + ') ke liye hai — apna mobile number likh kar login karein.';
+        hint.style.display = 'block';
+        if (a.mobile) $('inMobile').value = a.mobile;
+      } else if (a && a.archived) {
+        const hint = $('linkHint');
+        hint.textContent = 'Ye ID mojood nahi hai — Master se rabta karein.';
+        hint.style.display = 'block';
+      }
+    } catch (e) {}
+  }
+  showScreen('scr-login');
+})();
+</script>
+</body>
+</html>
