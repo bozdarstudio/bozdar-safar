@@ -1,0 +1,25 @@
+name: Publish Driver APK
+on:
+  push:
+    paths: ['.github/workflows/publish-driver.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble verify publish cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat tmp-driver/driver-part-* > Boz.Safar.Driver-v1.4.158.apk
+          echo "fc677245d1240acbe9cd903afb2971027359e43cc483935a1e30e28032e02f84  Boz.Safar.Driver-v1.4.158.apk" | sha256sum -c -
+          cp Boz.Safar.Driver-v1.4.158.apk Boz.Safar.Driver.apk
+          gh release upload split-check Boz.Safar.Driver-v1.4.158.apk Boz.Safar.Driver.apk --clobber
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git rm -r tmp-driver .github/workflows/publish-driver.yml
+          git commit -m 'Publish Driver APK and remove temporary parts'
+          git push
