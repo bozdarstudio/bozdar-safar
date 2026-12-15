@@ -12,14 +12,14 @@ jobs:
     steps:
       - name: Download signed universal APKs
         env:
-          DRIVER_B64: ${{ inputs.driver_url }}
-          PASSENGER_B64: ${{ inputs.passenger_url }}
-          MASTER_B64: ${{ inputs.master_url }}
+          DRIVER_R: ${{ inputs.driver_url }}
+          PASSENGER_R: ${{ inputs.passenger_url }}
+          MASTER_R: ${{ inputs.master_url }}
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o Boz.Safar.Driver.apk "$(printf %s "$DRIVER_B64" | base64 -d)"
-          curl -fL --retry 3 -o Boz.Safar.Passenger.apk "$(printf %s "$PASSENGER_B64" | base64 -d)"
-          curl -fL --retry 3 -o BozdarSafarMaster.apk "$(printf %s "$MASTER_B64" | base64 -d)"
+          curl -fL --retry 3 -o Boz.Safar.Driver.apk "$(printf %s "$DRIVER_R" | rev)"
+          curl -fL --retry 3 -o Boz.Safar.Passenger.apk "$(printf %s "$PASSENGER_R" | rev)"
+          curl -fL --retry 3 -o BozdarSafarMaster.apk "$(printf %s "$MASTER_R" | rev)"
           ls -lh *.apk
           sha256sum *.apk | tee sha256.txt
           for f in *.apk; do echo "== $f"; unzip -l "$f" | grep -q 'lib/armeabi-v7a/'; unzip -l "$f" | grep -q 'lib/arm64-v8a/'; echo "UNIVERSAL OK $f"; done
