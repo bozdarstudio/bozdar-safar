@@ -1,0 +1,27 @@
+name: publish-apks
+on: {push: {paths: ['.github/workflows/publish-apks.yml']}}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - name: Join parts, verify, publish
+        env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+        run: |
+          set -e
+          mkdir -p parts out
+          gh release download temp-parts --dir parts
+          ls -lh parts
+          cat parts/master-00 parts/master-01 parts/master-02 parts/master-03 parts/master-04 parts/master-05 parts/master-06 parts/master-07 parts/master-08 > out/BozdarSafarMaster.apk
+          cat parts/driver-00 parts/driver-01 parts/driver-02 parts/driver-03 parts/driver-04 parts/driver-05 parts/driver-06 parts/driver-07 parts/driver-08 parts/driver-09 parts/driver-10 parts/driver-11 > out/Boz.Safar.Driver.apk
+          cat parts/passenger-00 parts/passenger-01 parts/passenger-02 parts/passenger-03 parts/passenger-04 parts/passenger-05 parts/passenger-06 parts/passenger-07 parts/passenger-08 > out/Boz.Safar.Passenger.apk
+          echo 'ff7de65a250b682eb40753a8510f2834e31fb655ce8a65d9332aa838e0197086  out/BozdarSafarMaster.apk' | sha256sum -c -
+          echo '3060f997bf412bfa680e728f5867d02685d1559e6d808598ddf2f67a2b0b0cb2  out/Boz.Safar.Driver.apk' | sha256sum -c -
+          echo '047572939b756c6f590f63bc2d881c9bc198081828f3590bcbccf1f37274f593  out/Boz.Safar.Passenger.apk' | sha256sum -c -
+          ls -lh out; sha256sum out/*
+          gh release upload master out/BozdarSafarMaster.apk --clobber
+          gh release upload split-check out/Boz.Safar.Driver.apk out/Boz.Safar.Passenger.apk --clobber
+          gh release view master --json assets --jq '.assets[]|[.name,.size,.digest]|@tsv'
+          gh release view split-check --json assets --jq '.assets[]|[.name,.size,.digest]|@tsv'
+          gh release delete temp-parts --yes --cleanup-tag || gh release delete temp-parts --yes
+          echo PUBLISHED_AND_TEMP_CLEANED
