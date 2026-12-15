@@ -2,51 +2,37 @@ name: receive-apks
 on:
   workflow_dispatch:
     inputs:
-      driver_url:
-        required: true
-      passenger_url:
-        required: true
-      master_url:
-        required: true
-permissions:
-  contents: write
+      driver_url: {required: true}
+      passenger_url: {required: true}
+      master_url: {required: true}
+permissions: {contents: write}
 jobs:
   receive:
     runs-on: ubuntu-latest
     steps:
       - name: Download signed universal APKs
         env:
-          DRIVER_URL: ${{ inputs.driver_url }}
-          PASSENGER_URL: ${{ inputs.passenger_url }}
-          MASTER_URL: ${{ inputs.master_url }}
+          DRIVER_B64: ${{ inputs.driver_url }}
+          PASSENGER_B64: ${{ inputs.passenger_url }}
+          MASTER_B64: ${{ inputs.master_url }}
         run: |
-          set -euxo pipefail
-          curl -fL --retry 3 -o Boz.Safar.Driver.apk "$DRIVER_URL"
-          curl -fL --retry 3 -o Boz.Safar.Passenger.apk "$PASSENGER_URL"
-          curl -fL --retry 3 -o BozdarSafarMaster.apk "$MASTER_URL"
+          set -euo pipefail
+          curl -fL --retry 3 -o Boz.Safar.Driver.apk "$(printf %s "$DRIVER_B64" | base64 -d)"
+          curl -fL --retry 3 -o Boz.Safar.Passenger.apk "$(printf %s "$PASSENGER_B64" | base64 -d)"
+          curl -fL --retry 3 -o BozdarSafarMaster.apk "$(printf %s "$MASTER_B64" | base64 -d)"
           ls -lh *.apk
           sha256sum *.apk | tee sha256.txt
-          for f in *.apk; do
-            echo "== $f"
-            unzip -l "$f" | grep -q 'lib/armeabi-v7a/'
-            unzip -l "$f" | grep -q 'lib/arm64-v8a/'
-            echo "UNIVERSAL OK $f"
-          done
+          for f in *.apk; do echo "== $f"; unzip -l "$f" | grep -q 'lib/armeabi-v7a/'; unzip -l "$f" | grep -q 'lib/arm64-v8a/'; echo "UNIVERSAL OK $f"; done
       - name: Publish to public releases
-        env:
-          GH_TOKEN: ${{ github.token }}
+        env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           set -euxo pipefail
-          gh release upload split-check Boz.Safar.Driver.apk Boz.Safar.Passenger.apk --repo bozdarstudio/bozdar-safar --clobber
+          gh release upload split-check Boz.Safar.Driver.apk Boz.Safar.Passenger.apk sha256.txt --repo bozdarstudio/bozdar-safar --clobber
           gh release view master --repo bozdarstudio/bozdar-safar >/dev/null 2>&1 || gh release create master --repo bozdarstudio/bozdar-safar --title Master --notes Master
           gh release upload master BozdarSafarMaster.apk --repo bozdarstudio/bozdar-safar --clobber
           gh release view v1.3.9-master --repo bozdarstudio/bozdar-safar >/dev/null 2>&1 || gh release create v1.3.9-master --repo bozdarstudio/bozdar-safar --title Master --notes Master
           gh release upload v1.3.9-master BozdarSafarMaster.apk --repo bozdarstudio/bozdar-safar --clobber
-          gh release upload split-check sha256.txt --repo bozdarstudio/bozdar-safar --clobber
       - name: Verify public links
         run: |
-          set -euxo pipefail
-          for u in https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Driver.apk https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Passenger.apk https://github.com/bozdarstudio/bozdar-safar/releases/download/master/BozdarSafarMaster.apk; do
-            echo "== $u"
-            curl -sIL "$u" | grep -iE '^(HTTP/|content-length:|location:)' | tail -n 6
-          done
+          set -euo pipefail
+          for u in https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Driver.apk https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Passenger.apk https://github.com/bozdarstudio/bozdar-safar/releases/download/master/BozdarSafarMaster.apk; do echo "== $u"; curl -sIL "$u" | grep -iE '^(HTTP/|content-length:)' | tail -n 4; done
