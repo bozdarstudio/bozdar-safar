@@ -1,0 +1,35 @@
+name: receive-web
+on:
+  push:
+    paths: ['.github/workflows/receive-web.yml']
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    env:
+      W_URL_R: ${{ secrets.W_URL_R }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy Master web to Pages /master/
+        run: |
+          set -e
+          u=$(printf %s "$W_URL_R" | rev)
+          curl -fL "$u" -o /tmp/master-web.zip
+          echo "c84d90b9118dc68640217aab750a7df30373cea48c48d07d5ce999eafc7ffb6  /tmp/master-web.zip" | sha256sum -c -
+          rm -rf /tmp/mw master
+          mkdir -p /tmp/mw master
+          unzip -q /tmp/master-web.zip -d /tmp/mw
+          src=/tmp/mw
+          if [ ! -f "$src/index.html" ]; then src=$(dirname "$(find /tmp/mw -maxdepth 3 -name index.html | head -1)"); fi
+          echo "SRC=$src"
+          cp -a "$src"/. master/
+          sed -i 's|<base href="/">|<base href="/bozdar-safar/master/">|' master/index.html
+          grep -o '<base href="[^"]*">' master/index.html || true
+          ls master | head -30
+          git config user.name bozdarstudio
+          git config user.email bozdarstudio@users.noreply.github.com
+          git add master
+          git commit -m "Master web 1.4.103 (132) for desktop Chrome" || echo NO_CHANGES
+          git push
+          echo WEB_DEPLOYED_OK
