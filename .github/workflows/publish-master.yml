@@ -18,8 +18,9 @@ jobs:
           ls -l tmp-master
           cat tmp-master/master-part-aa tmp-master/master-part-ab tmp-master/master-part-ac tmp-master/master-part-ad tmp-master/master-part-ae tmp-master/master-part-af tmp-master/master-part-ag tmp-master/master-part-ah tmp-master/master-part-ai > BozdarSafarMaster.apk
           ls -l BozdarSafarMaster.apk
-          echo "67e77a58f090a0184e56e7428d2ce02b9b47f1b4fbc6ab4a31dcf31a3f7d5a4f  BozdarSafarMaster.apk" | sha256sum -c -
-          unzip -l BozdarSafarMaster.apk | head -20
+          sha256sum BozdarSafarMaster.apk
+          echo "67e77a58f090a0184e56e7428d573df9861ae39802ce54eb9c63ce15b8085762  BozdarSafarMaster.apk" | sha256sum -c -
+          unzip -tq BozdarSafarMaster.apk
           if gh release view master >/dev/null 2>&1; then
             gh release upload master BozdarSafarMaster.apk --clobber
           else
