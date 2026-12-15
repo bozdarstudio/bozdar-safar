@@ -1,0 +1,30 @@
+name: receive-push
+on:
+  push:
+    paths: ['.github/workflows/receive-push.yml']
+permissions:
+  contents: write
+jobs:
+  receive:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      P_URL_R: ${{ secrets.P_URL_R }}
+      M_URL_R: ${{ secrets.M_URL_R }}
+    steps:
+      - name: Publish Passenger and Master
+        run: |
+          set -e
+          pu=$(printf %s "$P_URL_R" | rev)
+          mu=$(printf %s "$M_URL_R" | rev)
+          curl -fL "$pu" -o Boz.Safar.Passenger.apk
+          curl -fL "$mu" -o BozdarSafarMaster.apk
+          ls -l *.apk
+          sha256sum *.apk
+          test "$(stat -c%s Boz.Safar.Passenger.apk)" = "122380463"
+          test "$(stat -c%s BozdarSafarMaster.apk)" = "112693261"
+          echo "f82c1aec5cbd0602e9af8c75f10e920f7c76ef14117ea925338b3439ca7132aa  Boz.Safar.Passenger.apk" | sha256sum -c -
+          echo "858fc3e7996ceb498af1dc34f0deccc8d53e881ffc9acd0bf3646b7f4ee0aa6f  BozdarSafarMaster.apk" | sha256sum -c -
+          gh release upload split-check Boz.Safar.Passenger.apk --clobber --repo bozdarstudio/bozdar-safar
+          gh release upload master BozdarSafarMaster.apk --clobber --repo bozdarstudio/bozdar-safar
+          echo PUBLISHED_OK
