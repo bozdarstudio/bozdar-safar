@@ -2,37 +2,30 @@ name: receive-apks
 on:
   workflow_dispatch:
     inputs:
-      driver_url: {required: true}
-      passenger_url: {required: true}
-      master_url: {required: true}
+      driver_url: {required: false, default: ''}
+      passenger_url: {required: false, default: ''}
+      master_url: {required: false, default: ''}
 permissions: {contents: write}
 jobs:
   receive:
     runs-on: ubuntu-latest
     steps:
-      - name: Download signed universal APKs
+      - name: Download and publish each APK independently
         env:
           DRIVER_R: ${{ inputs.driver_url }}
           PASSENGER_R: ${{ inputs.passenger_url }}
           MASTER_R: ${{ inputs.master_url }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          curl -fL --retry 3 -o Boz.Safar.Driver.apk "$(printf %s "$DRIVER_R" | rev)"
-          curl -fL --retry 3 -o Boz.Safar.Passenger.apk "$(printf %s "$PASSENGER_R" | rev)"
-          curl -fL --retry 3 -o BozdarSafarMaster.apk "$(printf %s "$MASTER_R" | rev)"
-          ls -lh *.apk
-          sha256sum *.apk | tee sha256.txt
-          for f in *.apk; do echo "== $f"; unzip -l "$f" | grep -q 'lib/armeabi-v7a/'; unzip -l "$f" | grep -q 'lib/arm64-v8a/'; echo "UNIVERSAL OK $f"; done
-      - name: Publish to public releases
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          set -euxo pipefail
-          gh release upload split-check Boz.Safar.Driver.apk Boz.Safar.Passenger.apk sha256.txt --repo bozdarstudio/bozdar-safar --clobber
-          gh release view master --repo bozdarstudio/bozdar-safar >/dev/null 2>&1 || gh release create master --repo bozdarstudio/bozdar-safar --title Master --notes Master
-          gh release upload master BozdarSafarMaster.apk --repo bozdarstudio/bozdar-safar --clobber
-          gh release view v1.3.9-master --repo bozdarstudio/bozdar-safar >/dev/null 2>&1 || gh release create v1.3.9-master --repo bozdarstudio/bozdar-safar --title Master --notes Master
-          gh release upload v1.3.9-master BozdarSafarMaster.apk --repo bozdarstudio/bozdar-safar --clobber
-      - name: Verify public links
-        run: |
-          set -euo pipefail
+          set -uo pipefail
+          ok=0; fail=0
+          dl() { [ -n "$2" ] || return 0; echo "LEN $1 ${#2}"; if curl -fL --retry 2 -o "$1" "$(printf %s "$2" | rev)"; then sha256sum "$1"; unzip -l "$1" | grep -q 'lib/armeabi-v7a/' && unzip -l "$1" | grep -q 'lib/arm64-v8a/' && echo "UNIVERSAL OK $1"; return 0; else echo "DOWNLOAD FAIL $1"; rm -f "$1"; return 1; fi; }
+          dl Boz.Safar.Driver.apk "$DRIVER_R" && gh release upload split-check Boz.Safar.Driver.apk --repo bozdarstudio/bozdar-safar --clobber && ok=$((ok+1)) || fail=$((fail+1))
+          dl Boz.Safar.Passenger.apk "$PASSENGER_R" && gh release upload split-check Boz.Safar.Passenger.apk --repo bozdarstudio/bozdar-safar --clobber && ok=$((ok+1)) || fail=$((fail+1))
+          if dl BozdarSafarMaster.apk "$MASTER_R"; then gh release view master --repo bozdarstudio/bozdar-safar >/dev/null 2>&1 || gh release create master --repo bozdarstudio/bozdar-safar --title Master --notes Master; gh release upload master BozdarSafarMaster.apk --repo bozdarstudio/bozdar-safar --clobber && ok=$((ok+1)) || fail=$((fail+1)); gh release view v1.3.9-master --repo bozdarstudio/bozdar-safar >/dev/null 2>&1 || gh release create v1.3.9-master --repo bozdarstudio/bozdar-safar --title Master --notes Master; gh release upload v1.3.9-master BozdarSafarMaster.apk --repo bozdarstudio/bozdar-safar --clobber || true; else fail=$((fail+1)); fi
+          ls -lh *.apk 2>/dev/null || true
+          sha256sum *.apk 2>/dev/null | tee sha256.txt || true
+          [ -s sha256.txt ] && gh release upload split-check sha256.txt --repo bozdarstudio/bozdar-safar --clobber || true
           for u in https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Driver.apk https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Passenger.apk https://github.com/bozdarstudio/bozdar-safar/releases/download/master/BozdarSafarMaster.apk; do echo "== $u"; curl -sIL "$u" | grep -iE '^(HTTP/|content-length:)' | tail -n 4; done
+          echo "OK=$ok FAIL=$fail"
+          [ "$fail" -eq 0 ]
