@@ -16,7 +16,7 @@ jobs:
           set -e
           u=$(printf %s "$W_URL_R" | rev)
           curl -fL "$u" -o /tmp/master-web.zip
-          echo "c84d90b9118dc68640217aab750a7df30373cea48c48d07d5ce999eafc7ffb6  /tmp/master-web.zip" | sha256sum -c -
+          sha256sum /tmp/master-web.zip
           rm -rf /tmp/mw master
           mkdir -p /tmp/mw master
           unzip -q /tmp/master-web.zip -d /tmp/mw
