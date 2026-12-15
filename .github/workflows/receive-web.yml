@@ -17,22 +17,17 @@ jobs:
           u=$(printf %s "$W_URL_R" | rev)
           curl -fL "$u" -o /tmp/master-web.zip
           sha256sum /tmp/master-web.zip
-          unzip -l /tmp/master-web.zip | head -40
           rm -rf /tmp/mw master
           mkdir -p /tmp/mw master
           unzip -q /tmp/master-web.zip -d /tmp/mw
-          find /tmp/mw -maxdepth 4 | head -40
           idx=$(find /tmp/mw -name index.html | head -1)
-          echo "IDX=$idx"
           src=$(dirname "$idx")
-          echo "SRC=$src"
           cp -a "$src"/. master/
-          sed -i 's|<base href="/">|<base href="/bozdar-safar/master/">|' master/index.html
-          grep -o '<base href="[^"]*">' master/index.html || true
-          ls master | head -30
+          sed -i 's|<base href="[^"]*">|<base href="/bozdar-safar/master/">|' master/index.html
+          grep -o '<base href="[^"]*">' master/index.html
           git config user.name bozdarstudio
           git config user.email bozdarstudio@users.noreply.github.com
           git add master
-          git commit -m "Master web 1.4.103 (132) for desktop Chrome" || echo NO_CHANGES
+          git commit -m "Master web base href for Pages" || echo NO_CHANGES
           git push
           echo WEB_DEPLOYED_OK
