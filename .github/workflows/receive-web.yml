@@ -17,11 +17,14 @@ jobs:
           u=$(printf %s "$W_URL_R" | rev)
           curl -fL "$u" -o /tmp/master-web.zip
           sha256sum /tmp/master-web.zip
+          unzip -l /tmp/master-web.zip | head -40
           rm -rf /tmp/mw master
           mkdir -p /tmp/mw master
           unzip -q /tmp/master-web.zip -d /tmp/mw
-          src=/tmp/mw
-          if [ ! -f "$src/index.html" ]; then src=$(dirname "$(find /tmp/mw -maxdepth 3 -name index.html | head -1)"); fi
+          find /tmp/mw -maxdepth 4 | head -40
+          idx=$(find /tmp/mw -name index.html | head -1)
+          echo "IDX=$idx"
+          src=$(dirname "$idx")
           echo "SRC=$src"
           cp -a "$src"/. master/
           sed -i 's|<base href="/">|<base href="/bozdar-safar/master/">|' master/index.html
