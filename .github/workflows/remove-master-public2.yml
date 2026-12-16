@@ -1,0 +1,17 @@
+name: Remove Master Public
+on:
+  push:
+    paths: ['.github/workflows/remove-master-public2.yml']
+permissions:
+  contents: write
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git rm -r --ignore-unmatch master .github/workflows/remove-master-public.yml
+          git config user.name 'bozdarstudio'
+          git config user.email 'bozdarstudio@users.noreply.github.com'
+          git commit -m 'Remove public Master web folder' || echo 'Nothing to remove'
+          git push origin HEAD:main
