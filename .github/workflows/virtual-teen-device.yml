@@ -1,0 +1,71 @@
+name: Virtual Teen Device Test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/virtual-teen-device.yml']
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: Master
+            url: https://github.com/bozdarstudio/bozdar-safar/releases/download/master/BozdarSafarMaster.apk
+            pkg: com.bozdar.safar.master
+          - app: Driver
+            url: https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Driver.apk
+            pkg: com.bozdar.safar.driver
+          - app: Passenger
+            url: https://github.com/bozdarstudio/bozdar-safar/releases/download/split-check/Boz.Safar.Passenger.apk
+            pkg: com.bozdar.safar
+    steps:
+      - name: KVM on karo
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: APK download aur jaanch
+        run: |
+          curl -L --fail -o app.apk "${{ matrix.url }}"
+          ls -lh app.apk
+          sha256sum app.apk | tee sha256.txt
+      - name: Virtual device par install aur kholo
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb shell getprop sys.boot_completed | tee boot.txt
+            adb install -r app.apk | tee install.txt
+            adb shell monkey -p ${{ matrix.pkg }} -c android.intent.category.LAUNCHER 1
+            sleep 25
+            adb shell pidof ${{ matrix.pkg }} | tee pid.txt
+            adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | tee focus.txt
+            adb exec-out screencap -p > screenshot.png
+            adb shell uiautomator dump /sdcard/ui.xml || true
+            adb pull /sdcard/ui.xml ui.xml || true
+            adb logcat -d | tail -300 > logcat.txt
+            grep -iE "FATAL EXCEPTION|AndroidRuntime.*${{ matrix.pkg }}" logcat.txt > crash.txt || echo "crash nahi mila" > crash.txt
+            cat boot.txt install.txt pid.txt focus.txt crash.txt
+      - name: Saboot upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-${{ matrix.app }}
+          path: |
+            screenshot.png
+            ui.xml
+            boot.txt
+            install.txt
+            pid.txt
+            focus.txt
+            crash.txt
+            sha256.txt
+            logcat.txt
+          retention-days: 7
