@@ -1,0 +1,30 @@
+name: driver-update-20261226
+on: {workflow_dispatch: {}}
+permissions: {contents: write}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Join parts verify publish
+        env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+        run: |
+          set -e
+          mkdir -p parts
+          curl -fL --retry 2 -o parts/driver-00 https://muse.ai/files/1578618511998509/1767361414815635/va17tnp71icvnu7e76yqkwcj/driver-00
+          curl -fL --retry 2 -o parts/driver-01 https://muse.ai/files/1578618511998509/1531336702240981/tzb1pcxje7w2lwzvzpxz9haw/driver-01
+          curl -fL --retry 2 -o parts/driver-02 https://muse.ai/files/1578618511998509/2456056578492402/5fw0l4tlkv3ckzp39o72rnhb/driver-02
+          curl -fL --retry 2 -o parts/driver-03 https://muse.ai/files/1578618511998509/29511199691906379/ryad3v4o7di0byinf5tub1h1/driver-03
+          curl -fL --retry 2 -o parts/driver-04 https://muse.ai/files/1578618511998509/1163981199853626/dkzuv78w67rqld1p3wpgow4k/driver-04
+          curl -fL --retry 2 -o parts/driver-05 https://muse.ai/files/1578618511998509/1506438321616403/nfk4bg1okyw1bfoqqmolpxi0/driver-05
+          curl -fL --retry 2 -o parts/driver-06 https://muse.ai/files/1578618511998509/1584528483486507/srro1dgfvi8pouypgsaj0065/driver-06
+          curl -fL --retry 2 -o parts/driver-07 https://muse.ai/files/1578618511998509/1011623538310307/we1v5y6qjsovbpu1uji9w0ks/driver-07
+          curl -fL --retry 2 -o parts/driver-08 https://muse.ai/files/1578618511998509/1196336032937288/5c0al5m13pr8w3wwyhhcnrfw/driver-08
+          curl -fL --retry 2 -o parts/driver-09 https://muse.ai/files/1578618511998509/1157157933794625/uvg6d5cjdew7gf6km9czo1fd/driver-09
+          curl -fL --retry 2 -o parts/driver-10 https://muse.ai/files/1578618511998509/2273859440216143/d3cxu9daxme9fua54ep49onp/driver-10
+          curl -fL --retry 2 -o parts/driver-11 https://muse.ai/files/1578618511998509/1214914767657277/h0vaclbd4ha26ngsih7ejfa4/driver-11
+          cat parts/driver-00 parts/driver-01 parts/driver-02 parts/driver-03 parts/driver-04 parts/driver-05 parts/driver-06 parts/driver-07 parts/driver-08 parts/driver-09 parts/driver-10 parts/driver-11 > Boz.Safar.Driver.apk
+          echo 'cc0e27a8fff31aaa55ef764d53ca29058d2d987ce51f40297f2495986d33a781  Boz.Safar.Driver.apk' | sha256sum -c -
+          ls -l Boz.Safar.Driver.apk
+          gh release upload update-20261221 Boz.Safar.Driver.apk --clobber
+          gh release view update-20261221 --json assets --jq '.assets[]|[.name,.size,.digest]|@tsv'
+          echo DRIVER_UPDATE_PUBLISHED
