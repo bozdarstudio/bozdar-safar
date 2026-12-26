@@ -1,0 +1,27 @@
+name: passenger-update-20261226
+on: {workflow_dispatch: {}}
+permissions: {contents: write}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Join parts verify publish
+        env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+        run: |
+          set -e
+          mkdir -p parts
+          curl -fL --retry 2 -o parts/passenger-00 https://muse.ai/files/1578618511998509/1160268713297260/p9hv67j9not7ydydtqdwxcou/passenger-00
+          curl -fL --retry 2 -o parts/passenger-01 https://muse.ai/files/1578618511998509/1650197829689415/ksnljpstozux7x6hhlm69hii/passenger-01
+          curl -fL --retry 2 -o parts/passenger-02 https://muse.ai/files/1578618511998509/29627194900269103/o61ch1n8p5qxzrtbmt0ojyi5/passenger-02
+          curl -fL --retry 2 -o parts/passenger-03 https://muse.ai/files/1578618511998509/1839372763843202/vjoxhambfjdgevsvxiomnoxa/passenger-03
+          curl -fL --retry 2 -o parts/passenger-04 https://muse.ai/files/1578618511998509/1172334945399073/ug4xn9yegya5s5tm8jzxz3z3/passenger-04
+          curl -fL --retry 2 -o parts/passenger-05 https://muse.ai/files/1578618511998509/40987179284230794/74q8m7it32nih5nilldxj79a/passenger-05
+          curl -fL --retry 2 -o parts/passenger-06 https://muse.ai/files/1578618511998509/2035424677414030/h8s4y2q383qg3v3zzkehpkdz/passenger-06
+          curl -fL --retry 2 -o parts/passenger-07 https://muse.ai/files/1578618511998509/2397575521058035/ek3sqd7xtl66hy81wuuj6msr/passenger-07
+          curl -fL --retry 2 -o parts/passenger-08 https://muse.ai/files/1578618511998509/1365528882324618/kvm1p752sz5zt5pd7of71cgp/passenger-08
+          cat parts/passenger-00 parts/passenger-01 parts/passenger-02 parts/passenger-03 parts/passenger-04 parts/passenger-05 parts/passenger-06 parts/passenger-07 parts/passenger-08 > Boz.Safar.Passenger.apk
+          echo '6fb3967843b0eeff185b23c204f1d28e3dadd92cf524276ff035ef1994fa5252  Boz.Safar.Passenger.apk' | sha256sum -c -
+          ls -l Boz.Safar.Passenger.apk
+          gh release upload update-20261221 Boz.Safar.Passenger.apk --clobber
+          gh release view update-20261221 --json assets --jq '.assets[]|[.name,.size,.digest]|@tsv'
+          echo PASSENGER_UPDATE_PUBLISHED
