@@ -1,0 +1,71 @@
+name: sign-driver186-passenger137-20270101
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/sign-driver186-passenger137-20270101.yml"]
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download decrypt sign encrypt
+        env:
+          SAFAR_KEYSTORE_B64: ${{ secrets.SAFAR_KEYSTORE_B64 }}
+          SAFAR_KEY_ALIAS: ${{ secrets.SAFAR_KEY_ALIAS }}
+          SAFAR_KEY_PASSWORD: ${{ secrets.SAFAR_KEY_PASSWORD }}
+          SAFAR_STORE_PASSWORD: ${{ secrets.SAFAR_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          EXPECTED_FP="9841ce9b2b890b7ad4122867e1b535b5eb52e0d31257534f03fda2677eac7f44"
+          WORK="$RUNNER_TEMP/signwork"
+          mkdir -p "$WORK/in" "$WORK/out" artifact
+          trap 'rm -rf "$WORK"' EXIT
+          curl -fL --retry 2 -o "$WORK/in.tar.gz.enc" "https://muse.ai/files/1578618511998509/4546709252237168/0y9xyvampdt4qnlyivta0uqd/in.tar.gz.enc"
+          echo "679055225690e2372f3878b104916f7b01c78a1720980fa502c87af2edf2ffa2  $WORK/in.tar.gz.enc" | sha256sum -c -
+          printf %s "$SAFAR_KEYSTORE_B64" | base64 -d > "$WORK/keystore.jks"
+          chmod 600 "$WORK/keystore.jks"
+          # Transfer password purani chaabi ki public key se band hai; private hissa keystore se niklega
+          printf %s "jVNuD6CWXx5ayrmCSOVZMLtaxxAiyt8ydj0a90faHo9bkeSZyLfdyo9BLRK8DmJdwJ91gyEBrDsV9IAIeSUW2h+pF2kDqHcoRV1YRdKVsLeRgn3Un7HDHwWal0IHenGtm+SGznezoVYf1oZRtz+z4AQoTDoqTC0j6qenMuhRI+ZAzVvZLdCnmIWOQdvzamGd+dxgvdfN00+nBQlQSwzAP0ggLPE9NT//Am595TKoqZxOq/pBDgmKG1gMgF1Iqkqo84mrO/Ru1sCmBW8rR/pdBB/pZStKHrF26pzRowbpdsTTyC19EV9uFFNA28UGVyVOHkYQRlNMoK01GKyCRCwFCw==" | base64 -d > "$WORK/transfer-pass.enc"
+          keytool -importkeystore -srckeystore "$WORK/keystore.jks" -srcstorepass "$SAFAR_STORE_PASSWORD" -srcalias "$SAFAR_KEY_ALIAS" -srckeypass "$SAFAR_KEY_PASSWORD" -destkeystore "$WORK/ks.p12" -deststoretype PKCS12 -deststorepass "$SAFAR_STORE_PASSWORD" -destkeypass "$SAFAR_STORE_PASSWORD" -noprompt
+          openssl pkcs12 -in "$WORK/ks.p12" -passin env:SAFAR_STORE_PASSWORD -nocerts -nodes -out "$WORK/priv.pem"
+          openssl pkeyutl -decrypt -inkey "$WORK/priv.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$WORK/transfer-pass.enc" -out "$WORK/transfer-pass.txt"
+          rm -f "$WORK/priv.pem" "$WORK/ks.p12"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$WORK/in.tar.gz.enc" -out "$WORK/in.tar.gz" -pass file:"$WORK/transfer-pass.txt"
+          tar -xzf "$WORK/in.tar.gz" -C "$WORK/in"
+          echo "6d41cc68aa880f941ce7fbff04c0861b4f79bbaaa96433195b8e36620125d7cf  $WORK/in/BozSafar-Driver-v1.4.186-UNSIGNED.apk" | sha256sum -c -
+          echo "bdb688574a0c628d3527aa72aa8f5a6ca5ebd64097b999e242b6792f69a3f714  $WORK/in/BozSafar-Passenger-v1.4.137-UNSIGNED.apk" | sha256sum -c -
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          sign_one() {
+            in="$1"; out="$2"; pkg="$3"; ver="$4"
+            "$BT/zipalign" -f -p 4 "$in" "$WORK/aligned.apk"
+            "$BT/apksigner" sign --ks "$WORK/keystore.jks" --ks-key-alias "$SAFAR_KEY_ALIAS" --ks-pass env:SAFAR_STORE_PASSWORD --key-pass env:SAFAR_KEY_PASSWORD --out "$out" "$WORK/aligned.apk"
+            "$BT/apksigner" verify --print-certs "$out" > "$WORK/certs.txt"
+            FP="$(grep -i 'SHA-256 digest' "$WORK/certs.txt" | head -1 | sed 's/.*: //' | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+            echo "fingerprint $out: $FP"
+            if [ "$FP" != "$EXPECTED_FP" ]; then echo "FINGERPRINT MISMATCH"; exit 1; fi
+            "$BT/aapt" dump badging "$out" | head -3
+            "$BT/aapt" dump badging "$out" | head -1 | grep -q "name='$pkg'" || { echo "PACKAGE MISMATCH $pkg"; exit 1; }
+            "$BT/aapt" dump badging "$out" | head -1 | grep -q "versionName='$ver'" || { echo "VERSION MISMATCH $ver"; exit 1; }
+            unzip -l "$out" | grep -q 'lib/arm64-v8a/libapp.so' || { echo "64 MISSING"; exit 1; }
+            unzip -l "$out" | grep -q 'lib/armeabi-v7a/libapp.so' || { echo "32 MISSING"; exit 1; }
+            rm -f "$WORK/aligned.apk"
+          }
+          sign_one "$WORK/in/BozSafar-Driver-v1.4.186-UNSIGNED.apk" "$WORK/out/BozSafar-Driver-v1.4.186-SIGNED.apk" "com.bozdar.safar.driver" "1.4.186"
+          sign_one "$WORK/in/BozSafar-Passenger-v1.4.137-UNSIGNED.apk" "$WORK/out/BozSafar-Passenger-v1.4.137-SIGNED.apk" "com.bozdar.safar" "1.4.137"
+          rm -f "$WORK/keystore.jks"
+          ls -lh "$WORK/out"; sha256sum "$WORK/out"/*.apk
+          printf %s "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUFvU21KcnZtQytLZXluRitoZlByMgpucFE2cCthWFhJdDlqMldEYTB5UDQ0eUVOekE0MHVXcWZRT25ISmc0RWFsTzdkQlluNXpQY2pLd1BxQ0JrZUYxClRxVTBwUnVlRDg4M2RjbW1RRmlEMEJWNllYYldjS2gxL05nRFFrWWYrL3RrWDdFZEgwSStvUzlNNXdFK3QrdUMKWmQwSkQrVjl5UHkrd2pCT2RCcC8yRmhVd0VKTnlsQkVFZG1LbkN1amhMd25ud2FRUWtpcko5a3h2N05XV0E5LwpDd2FtUWlnRHpnTmdHdU5BWjFlYjkrbnQzMmpRV29UaEV4dDEwYkluSFQ2eThxaWtia2J6MWs4YUtGVUtJUEcxCmt5bjZPNHNrd2V4MW5vd3o5Q0xaTXpXQXZWUXAxYnB1aWduSk1DbDVaZE9aR2UxUlB5SHdKMnZPZi90d1NmeUEKN0hvLy9xV0Rycnd6KzBiWHBIeUJ1cW90Nk9XWUovdU1BbGxJUU5ZaG95dVBLWUtjKzhSeGZnTE9SZ2FQRmk1VwpVRXZZdVErTXFWcEJ5b2xHMUx5YTYzK0xIUXNJaW9ZY21WWW1PUnJGdVRtSmNhOUExUUlKdHJ3eFNvRUFZOVNlCmNUbEttT1k1ZkRjOEFRd1RDdC9CTlVUenY0S3ViajhoR3B1OVRFT1V4aGU3QWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==" | base64 -d > "$WORK/rsa-public.pem"
+          openssl rand -base64 36 | tr -d '\n' > "$WORK/out-pass.txt"
+          tar -czf "$WORK/signed.tar.gz" -C "$WORK/out" .
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$WORK/signed.tar.gz" -out artifact/signed-apks.tar.gz.enc -pass file:"$WORK/out-pass.txt"
+          openssl pkeyutl -encrypt -pubin -inkey "$WORK/rsa-public.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$WORK/out-pass.txt" -out artifact/out-pass.enc
+          ls -lh artifact; sha256sum artifact/*; echo SIGN_ENCRYPT_DONE
+      - name: Upload encrypted artifact only
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-driver186-passenger137-encrypted
+          path: artifact/
+          retention-days: 3
