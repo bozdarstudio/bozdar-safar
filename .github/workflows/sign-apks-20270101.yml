@@ -1,0 +1,64 @@
+name: sign-apks-20270101
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download decrypt sign encrypt
+        env:
+          TRANSFER_PASSWORD: ${{ secrets.BOZ_TRANSFER_PASSWORD_20270101 }}
+          SAFAR_KEYSTORE_B64: ${{ secrets.SAFAR_KEYSTORE_B64 }}
+          SAFAR_KEY_ALIAS: ${{ secrets.SAFAR_KEY_ALIAS }}
+          SAFAR_KEY_PASSWORD: ${{ secrets.SAFAR_KEY_PASSWORD }}
+          SAFAR_STORE_PASSWORD: ${{ secrets.SAFAR_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          EXPECTED_FP="9841ce9b2b890b7ad4122867e1b535b5eb52e0d31257534f03fda2677eac7f44"
+          WORK="$RUNNER_TEMP/signwork"
+          mkdir -p "$WORK/in" "$WORK/out" artifact
+          cleanup() { rm -rf "$WORK"; }
+          trap cleanup EXIT
+          curl -fL --retry 2 -o "$WORK/debug-apks.tar.gz.enc" "https://muse.ai/files/1578618511998509/1700527861855114/rmy225rm3zeo31wlrcxl3fgz/debug-apks.tar.gz.enc"
+          echo "060176741c7abcb1f7b8f9da3ddfa93731bfa49052a3dc1f78ddb96306b5b2e9  $WORK/debug-apks.tar.gz.enc" | sha256sum -c -
+          printf %s "$TRANSFER_PASSWORD" > "$WORK/transfer-pass.txt"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$WORK/debug-apks.tar.gz.enc" -out "$WORK/debug-apks.tar.gz" -pass file:"$WORK/transfer-pass.txt"
+          tar -xzf "$WORK/debug-apks.tar.gz" -C "$WORK/in"
+          printf %s "$SAFAR_KEYSTORE_B64" | base64 -d > "$WORK/keystore.jks"
+          chmod 600 "$WORK/keystore.jks"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          echo "build-tools: $BT"
+          sign_one() {
+            in="$1"; out="$2"
+            "$BT/zipalign" -f -p 4 "$in" "$WORK/aligned.apk"
+            "$BT/apksigner" sign --ks "$WORK/keystore.jks" --ks-key-alias "$SAFAR_KEY_ALIAS" --ks-pass env:SAFAR_STORE_PASSWORD --key-pass env:SAFAR_KEY_PASSWORD --out "$out" "$WORK/aligned.apk"
+            "$BT/apksigner" verify --print-certs "$out" > "$WORK/certs.txt"
+            cat "$WORK/certs.txt"
+            FP="$(grep -i 'SHA-256 digest' "$WORK/certs.txt" | head -1 | sed 's/.*: //' | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+            echo "fingerprint: $FP"
+            if [ "$FP" != "$EXPECTED_FP" ]; then echo "FINGERPRINT MISMATCH"; exit 1; fi
+            rm -f "$WORK/aligned.apk" "$WORK/certs.txt"
+          }
+          sign_one "$WORK/in/BozSafar-Driver-v1.4.183-DEBUG-SIGNED-TESTING-ONLY.apk" "$WORK/out/BozSafar-Driver-v1.4.183-SIGNED.apk"
+          sign_one "$WORK/in/BozSafar-Passenger-v1.4.134-DEBUG-SIGNED-TESTING-ONLY.apk" "$WORK/out/BozSafar-Passenger-v1.4.134-SIGNED.apk"
+          sign_one "$WORK/in/BozSafar-Master-v1.4.136-DEBUG-SIGNED-TESTING-ONLY.apk" "$WORK/out/BozSafar-Master-v1.4.136-SIGNED.apk"
+          rm -f "$WORK/keystore.jks"
+          ls -lh "$WORK/out"
+          sha256sum "$WORK/out"/*.apk
+          printf %s "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUFvU21KcnZtQytLZXluRitoZlByMgpucFE2cCthWFhJdDlqMldEYTB5UDQ0eUVOekE0MHVXcWZRT25ISmc0RWFsTzdkQlluNXpQY2pLd1BxQ0JrZUYxClRxVTBwUnVlRDg4M2RjbW1RRmlEMEJWNllYYldjS2gxL05nRFFrWWYrL3RrWDdFZEgwSStvUzlNNXdFK3QrdUMKWmQwSkQrVjl5UHkrd2pCT2RCcC8yRmhVd0VKTnlsQkVFZG1LbkN1amhMd25ud2FRUWtpcko5a3h2N05XV0E5LwpDd2FtUWlnRHpnTmdHdU5BWjFlYjkrbnQzMmpRV29UaEV4dDEwYkluSFQ2eThxaWtia2J6MWs4YUtGVUtJUEcxCmt5bjZPNHNrd2V4MW5vd3o5Q0xaTXpXQXZWUXAxYnB1aWduSk1DbDVaZE9aR2UxUlB5SHdKMnZPZi90d1NmeUEKN0hvLy9xV0Rycnd6KzBiWHBIeUJ1cW90Nk9XWUovdU1BbGxJUU5ZaG95dVBLWUtjKzhSeGZnTE9SZ2FQRmk1VwpVRXZZdVErTXFWcEJ5b2xHMUx5YTYzK0xIUXNJaW9ZY21WWW1PUnJGdVRtSmNhOUExUUlKdHJ3eFNvRUFZOVNlCmNUbEttT1k1ZkRjOEFRd1RDdC9CTlVUenY0S3ViajhoR3B1OVRFT1V4aGU3QWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==" | base64 -d > "$WORK/rsa-public.pem"
+          openssl rand -base64 36 | tr -d '\n' > "$WORK/out-pass.txt"
+          tar -czf "$WORK/signed-apks.tar.gz" -C "$WORK/out" .
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$WORK/signed-apks.tar.gz" -out artifact/signed-apks.tar.gz.enc -pass file:"$WORK/out-pass.txt"
+          openssl pkeyutl -encrypt -pubin -inkey "$WORK/rsa-public.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$WORK/out-pass.txt" -out artifact/out-pass.enc
+          ls -lh artifact
+          sha256sum artifact/*
+          echo SIGN_ENCRYPT_DONE
+      - name: Upload encrypted artifact only
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-apks-encrypted
+          path: artifact/
+          retention-days: 3
