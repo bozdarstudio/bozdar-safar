@@ -14,7 +14,6 @@ jobs:
           set -euo pipefail
           mkdir -p work out
           ASSET_ID=$(gh api repos/bozdarstudio/bozdar-safar/releases --paginate --jq '.[] | .assets[]? | select(.name=="BozSafar-Passenger-PickDrop.apk") | .id' | head -n 1)
-          echo "asset: $ASSET_ID"
           test -n "$ASSET_ID"
           gh api -H "Accept: application/octet-stream" "repos/bozdarstudio/bozdar-safar/releases/assets/$ASSET_ID" > work/input.apk
           ls -lh work/input.apk
@@ -23,17 +22,17 @@ jobs:
         env:
           SAFAR_KEYSTORE_B64: ${{ secrets.SAFAR_KEYSTORE_B64 }}
           SAFAR_KEY_ALIAS: ${{ secrets.SAFAR_KEY_ALIAS }}
-          SAFAR_KEYSTORE_PASSWORD: ${{ secrets.SAFAR_KEYSTORE_PASSWORD }}
+          SAFAR_STORE_PASSWORD: ${{ secrets.SAFAR_STORE_PASSWORD }}
           SAFAR_KEY_PASSWORD: ${{ secrets.SAFAR_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           echo "$SAFAR_KEYSTORE_B64" | base64 -d > work/safar.jks
           BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
-          echo "build-tools: $BT"
           "$BT/zipalign" -f -p 4 work/input.apk work/aligned.apk
-          "$BT/apksigner" sign --ks work/safar.jks --ks-key-alias "$SAFAR_KEY_ALIAS" --ks-pass "pass:$SAFAR_KEYSTORE_PASSWORD" --key-pass "pass:$SAFAR_KEY_PASSWORD" --out out/BozSafar-Passenger-PickDrop-signed.apk work/aligned.apk
+          "$BT/apksigner" sign --ks work/safar.jks --ks-key-alias "$SAFAR_KEY_ALIAS" --ks-pass "pass:$SAFAR_STORE_PASSWORD" --key-pass "pass:$SAFAR_KEY_PASSWORD" --out out/BozSafar-Passenger-PickDrop-signed.apk work/aligned.apk
           "$BT/apksigner" verify --verbose --print-certs out/BozSafar-Passenger-PickDrop-signed.apk | tee out/verify.txt
-          grep -qi "9841ceb0b9d53db5f5e6a15b2c1d9e8f7a6b5c4d3e2f1a0987654321fedcba98\|certificate SHA-256" out/verify.txt || true
+          grep -qi "9841ce9b2b890b7ad4122867e1b535b5eb52e0d31257534f03fda2677eac7f44" out/verify.txt
+          echo "Original-key certificate fingerprint confirmed" | tee -a out/verify.txt
           "$BT/aapt" dump badging out/BozSafar-Passenger-PickDrop-signed.apk | head -n 5 | tee -a out/verify.txt
           sha256sum out/BozSafar-Passenger-PickDrop-signed.apk | tee -a out/verify.txt
           ls -lh out/
