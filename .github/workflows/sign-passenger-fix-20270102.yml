@@ -1,0 +1,36 @@
+name: sign-passenger-fix-20270102
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download input APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download passenger-fix-sign-input-20270102 --repo ${{ github.repository }} --pattern 'BozSafar-Passenger-Fix.apk' --dir .
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Restore keystore
+        env:
+          SAFAR_KEYSTORE_B64: ${{ secrets.SAFAR_KEYSTORE_B64 }}
+        run: echo "$SAFAR_KEYSTORE_B64" | base64 -d > safar.jks
+      - name: Sign with original key
+        env:
+          SAFAR_STORE_PASSWORD: ${{ secrets.SAFAR_STORE_PASSWORD }}
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 BozSafar-Passenger-Fix.apk aligned.apk
+          "$BT/apksigner" sign --ks safar.jks --ks-pass env:SAFAR_STORE_PASSWORD --key-pass env:SAFAR_STORE_PASSWORD --ks-key-alias safar --out BozSafar-Passenger-Fix-Signed.apk aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs BozSafar-Passenger-Fix-Signed.apk
+          ls -lh BozSafar-Passenger-Fix-Signed.apk
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BozSafar-Passenger-Fix-Signed
+          path: BozSafar-Passenger-Fix-Signed.apk
