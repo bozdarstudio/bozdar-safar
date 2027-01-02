@@ -30,7 +30,7 @@ jobs:
           "$BT/zipalign" -f -p 4 BozSafar-Passenger-Fix.apk aligned.apk
           "$BT/apksigner" sign --ks safar.jks --ks-pass env:SAFAR_STORE_PASSWORD --key-pass env:SAFAR_KEY_PASSWORD --ks-key-alias "$SAFAR_KEY_ALIAS" --out BozSafar-Passenger-Fix-Signed.apk aligned.apk
           "$BT/apksigner" verify --verbose --print-certs BozSafar-Passenger-Fix-Signed.apk | tee verify.txt
-          grep -qi "98419c6aedcbdfc7c36daa0b6f06c3a5f8c3b8b5b2a1b0c9d8e7f6a5b4c3d2e1" verify.txt || grep -qi "98419c" verify.txt
+          grep -qi "9841ce9b2b890b7ad4122867e1b535b5eb52e0d31257534f03fda2677eac7f44" verify.txt
           ls -lh BozSafar-Passenger-Fix-Signed.apk
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
