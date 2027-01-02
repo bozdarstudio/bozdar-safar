@@ -2,7 +2,7 @@ name: sign-passenger-fix-20270102
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   sign:
     runs-on: ubuntu-latest
