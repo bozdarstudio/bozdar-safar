@@ -1,0 +1,43 @@
+name: sign-passenger-pickdrop-20270102
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download unsigned APK from draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p work out
+          ASSET_ID=$(gh api repos/bozdarstudio/bozdar-safar/releases --paginate --jq '.[] | select(.tag_name=="pickdrop-sign-20270102") | .assets[] | select(.name=="BozSafar-Passenger-PickDrop.apk") | .id' | head -n 1)
+          test -n "$ASSET_ID"
+          gh api -H "Accept: application/octet-stream" "repos/bozdarstudio/bozdar-safar/releases/assets/$ASSET_ID" > work/input.apk
+          ls -lh work/input.apk
+          sha256sum work/input.apk
+      - name: Sign with original Passenger key
+        env:
+          PASSENGER_KEYSTORE_B64: ${{ secrets.PASSENGER_KEYSTORE_B64 }}
+          PASSENGER_KEY_ALIAS: ${{ secrets.PASSENGER_KEY_ALIAS }}
+          PASSENGER_KEYSTORE_PASSWORD: ${{ secrets.PASSENGER_KEYSTORE_PASSWORD }}
+          PASSENGER_KEY_PASSWORD: ${{ secrets.PASSENGER_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$PASSENGER_KEYSTORE_B64" | base64 -d > work/passenger.jks
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
+          echo "build-tools: $BT"
+          "$BT/zipalign" -f -p 4 work/input.apk work/aligned.apk
+          "$BT/apksigner" sign --ks work/passenger.jks --ks-key-alias "$PASSENGER_KEY_ALIAS" --ks-pass "pass:$PASSENGER_KEYSTORE_PASSWORD" --key-pass "pass:$PASSENGER_KEY_PASSWORD" --out out/BozSafar-Passenger-PickDrop-signed.apk work/aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs out/BozSafar-Passenger-PickDrop-signed.apk | tee out/verify.txt
+          "$BT/aapt" dump badging out/BozSafar-Passenger-PickDrop-signed.apk | head -n 5 | tee -a out/verify.txt
+          sha256sum out/BozSafar-Passenger-PickDrop-signed.apk | tee -a out/verify.txt
+          ls -lh out/
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BozSafar-Passenger-PickDrop-signed
+          path: out/
+          retention-days: 7
