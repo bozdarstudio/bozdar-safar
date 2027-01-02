@@ -2,7 +2,7 @@ name: sign-passenger-pickdrop-20270102
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   sign:
     runs-on: ubuntu-latest
@@ -13,7 +13,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work out
-          ASSET_ID=$(gh api repos/bozdarstudio/bozdar-safar/releases --paginate --jq '.[] | select(.tag_name=="pickdrop-sign-20270102") | .assets[] | select(.name=="BozSafar-Passenger-PickDrop.apk") | .id' | head -n 1)
+          gh api repos/bozdarstudio/bozdar-safar/releases --paginate --jq '.[] | [.tag_name, .name, .draft, (.assets[]?.name // "")] | @tsv'
+          ASSET_ID=$(gh api repos/bozdarstudio/bozdar-safar/releases --paginate --jq '.[] | .assets[]? | select(.name=="BozSafar-Passenger-PickDrop.apk") | .id' | head -n 1)
+          echo "asset: $ASSET_ID"
           test -n "$ASSET_ID"
           gh api -H "Accept: application/octet-stream" "repos/bozdarstudio/bozdar-safar/releases/assets/$ASSET_ID" > work/input.apk
           ls -lh work/input.apk
